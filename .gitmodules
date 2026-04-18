@@ -1,0 +1,6 @@
+[submodule "tools/OceanMesh2D"]
+	path = tools/OceanMesh2D
+	url = https://github.com/CHLNDDEV/OceanMesh2D.git
+[submodule "tools/oceanmesh"]
+	path = tools/oceanmesh
+	url = https://github.com/CHLNDDEV/oceanmesh.git

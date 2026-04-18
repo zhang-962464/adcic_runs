@@ -1,0 +1,81 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Logs and transient outputs
+logs/
+*.log
+*.out
+*.err
+nohup.out
+
+# ADCIRC runtime artifacts
+PE*/
+partmesh.txt
+metis_graph.txt
+fort.16
+fort.63
+fort.64
+fort.67
+fort.68
+fort.69
+fort.71
+fort.72
+fort.73
+fort.74
+fort.80
+fort.81
+maxele.63
+full*_stdout.log
+full*_stderr.log
+smoke_*.log
+adcprep_step*.log
+driver_run.log
+padcirc.log
+
+# Large archives and run directories
+archive/
+external_dontaipinyang_tide30d_256c_20260417/
+westpac_*/
+
+# Large data products; keep only small project inputs
+data/SRTM15+.nc
+data/era5/
+data/hamtide/
+data/mesh_qc/
+data/restored_cases/
+data/tidal_import/
+data/uhslc/
+data/test_mesh/**
+!data/test_mesh/v27_baseline_auto2/
+data/test_mesh/v27_baseline_auto2/**
+!data/test_mesh/v27_baseline_auto2/adcirc_inputs/
+data/test_mesh/v27_baseline_auto2/adcirc_inputs/**
+!data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.13
+!data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14
+!data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.15
+
+# Keep the small port refinement input dataset
+!data/port/
+!data/port/**
+*.qix
+
+# Tropical cyclone bulk shapefile is too large; keep only derived CSVs
+tc/*.dbf
+tc/*.prj
+tc/*.shp
+tc/*.shx
+
+# Build products and vendored tool artifacts
+tools/adcirc56_local_gnu/
+tools/aswip_build/
+tools/OceanMesh2D/.git/
+tools/oceanmesh/.git/
+tools/oceanmesh/datasets/
+tools/oceanmesh/oceanmesh.egg-info/
+tools/oceanmesh/*.so
+tools/oceanmesh/oceanmesh/geometry/*.so

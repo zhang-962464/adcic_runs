@@ -1,0 +1,3384 @@
+# Handoff
+
+## 2026-04-19 v45 extparams 提级到 30 天天文潮长测，v43 直接沿用已完成长测
+
+- 本次目标：
+  - 在 `v43 / v45` 的 `2 d` external 风格参数短测都已通过后，把它们提级到 `30 d / 256 core` 天文潮长测。
+- 实际判断：
+  - `v43` 不需要重复提交，因为同口径长测 [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams) 已于 `2026-04-19` 完整完成：
+    - `Job 429`
+    - `COMPLETED`
+    - `Elapsed = 00:15:07`
+    - `ExitCode = 0:0`
+    - `TIME STEP = 2592000`
+    - `100.00% COMPLETE`
+  - 因此本轮只为 `v45` 新建并提交 `30 d` extparams 长测目录，避免重复占资源。
+- 实际新增运行目录：
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams)
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.13)
+    - 兼容版 external 风格 `primitive_weighting_in_continuity_equation`
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.14)
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.15.template)
+    - `RUN DESCRIPTION` 改为 `V45_EXTPARAMS_30D`
+    - `RUN IDENTIFICATION` 改为 `v45_extparams_30d_256c`
+    - `RNDAY = 30`
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/fort.15)
+    - 由 `build_tidal_fort15.py` 基于当前 `hamtide_boundary.csv` 重建
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/hamtide_boundary.csv)
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/build_tidal_fort15.log)
+  - [`westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/submit_node92_256.slurm)
+    - `JobName = adcirc_v45_extp`
+    - `--exclusive`
+    - `--time = 48:00:00`
+    - `RUN_DIR` 与日志路径改到新目录
+- 已完成验证：
+  - `build_tidal_fort15.py` 成功生成 `30 d` 最终 `fort.15`
+  - `bash -n westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/run_adcirc.sh`
+  - `bash -n westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/submit_node92_256.slurm`
+  - `sbatch --test-only westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/submit_node92_256.slurm`
+  - `sbatch --test-only` 因 `--exclusive` 显示使用整节点 `512 processors`，但实际 `SLURM_NTASKS=256`，与现有运行脚本口径一致
+- 已实际提交：
+  - `439 = adcirc_v45_extp`
+  - `node92`
+  - `256` 核任务，整节点独占
+- 当前运行状态：
+  - `sacct -j 439`：
+    - `RUNNING`
+    - `Elapsed = 00:05:31`
+    - `Start = 2026-04-19T13:55:10`
+  - [`padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide30d_256c_20260419_extparams/padcirc.log) 当前已推进到：
+    - `TIME STEP = 423900`
+    - `TIME = 0.42390000E+06 s`
+    - `16.35% COMPLETE`
+  - 当前未见：
+    - `WarnElev`
+    - `ErrorElev`
+- 当前判断：
+  - `v43` 的 `30 d` external 风格长测已被实跑证明可完整通过。
+  - `v45` 现已进入同口径 `30 d` 长测，起步阶段正常，且已稳定推进超过 `16%`。
+- 未解决问题 / 风险：
+  - `v45` 当前仍在运行中，尚未拿到最终 `COMPLETED/FAILED` 结论。
+- 建议下一步：
+  1. 继续让 `439` 推进，不要中断。
+  2. 若 `439` 后续也完整通过，则可认为 `external 风格 fort.15 + compatible fort.13` 已经把 `v43 / v45` 两条线都推进到了 `30 d` 可用基线。
+
+## 2026-04-19 v43 / v45 按 external_dontaipinyang 参数口径重配 fort.15 后重跑 2 天天文潮
+
+- 本次目标：
+  - 按用户要求，回到 [`external_dontaipinyang_tide30d_256c_20260417`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417) 的参数风格，给 `v43 / v45` 重配一版 `fort.15`，然后各自再跑一次 `2 d / 256 core` 天文潮短测：
+    - [`data/test_mesh/v43_v27style_min3000`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v43_v27style_min3000)
+    - [`data/test_mesh/v45_v27style_min1000`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v45_v27style_min1000)
+- 参数迁移策略：
+  - `fort.14` 保持当前网格版本不变。
+  - `hamtide_boundary.csv` 直接复用当前 rerun 目录中、与同一 `fort.14` 对应的边界提取结果。
+  - `fort.15` 迁移 external 风格的主要控制参数：
+    - `IM=0`
+    - `NOLIBF=2`
+    - `NTIP=1`
+    - `NRAMP=1`
+    - `TAU0=-3`
+    - `DTDP=1`
+    - `DRAMP=3`
+    - `A00/B00/C00=0.35/0.30/0.35`
+    - `H0=0.1 12 12 0.05`
+    - `CF=0.0015`
+    - `ESLM=3.0`
+    - `CORI=0.000100`
+    - external 风格的 `NABOUT/NSCREEN` 与后段输出控制
+  - 但保留当前网格专属部分：
+    - `RNDAY=2`
+    - `SLAM0/SFEA0` 采用当前各网格自己 `fort.15` 里的投影中心：
+      - `v43: 125.598278 / 30.636233`
+      - `v45: 125.544651 / 31.072049`
+    - 边界分潮仍由各自当前网格的 `hamtide_boundary.csv` 重建
+  - 为兼容 external 风格 `NOLIBF=2`，同步采用兼容版 `fort.13`：
+    - 去掉 `quadratic_friction_coefficient_at_sea_floor`
+    - 保留单一 `primitive_weighting_in_continuity_equation`
+    - 当前使用的是全局 `0.03` 的兼容版，而不是 `oceanmesh2d` 新生成的空间分布版节点属性
+- 实际新增运行目录：
+  - [`westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256)
+  - [`westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256)
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - `v43 extparams 2d`：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/fort.13)
+    - [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/fort.14)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/fort.15.template)
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/fort.15)
+    - [`hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/hamtide_boundary.csv)
+    - [`build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/build_tidal_fort15.log)
+    - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/submit_node91_256.slurm)
+  - `v45 extparams 2d`：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/fort.13)
+    - [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/fort.14)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/fort.15.template)
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/fort.15)
+    - [`hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/hamtide_boundary.csv)
+    - [`build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/build_tidal_fort15.log)
+    - [`submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/submit_node92_256.slurm)
+- 已完成验证：
+  - `build_tidal_fort15.py` 成功生成两条 case 的最终 `fort.15`
+  - `bash -n westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/run_adcirc.sh`
+  - `bash -n westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/submit_node91_256.slurm`
+  - `sbatch --test-only westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/submit_node91_256.slurm`
+  - `bash -n westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/run_adcirc.sh`
+  - `bash -n westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/submit_node92_256.slurm`
+  - `sbatch --test-only westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/submit_node92_256.slurm`
+- 已实际提交：
+  - `437 = adcirc_v43_x2`，`node91`，`256` 核
+  - `436 = adcirc_v45_x2`，`node92`，`256` 核
+- 最终结果：
+  - `v43`：
+    - `sacct -j 437`：
+      - `COMPLETED`
+      - `Elapsed = 00:01:43`
+      - `ExitCode = 0:0`
+    - [`padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide2d_20260419_extparams_slurm256/padcirc.log) 末尾显示：
+      - `TIME STEP = 172800`
+      - `TIME = 0.17280000E+06 s`
+      - `100.00% COMPLETE`
+      - `MPI terminated with Status = 0`
+    - 日志中未见：
+      - `WarnElev`
+      - `ErrorElev`
+  - `v45`：
+    - `sacct -j 436`：
+      - `COMPLETED`
+      - `Elapsed = 00:02:44`
+      - `ExitCode = 0:0`
+    - [`padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v45_v27style_min1000_tide2d_20260419_extparams_slurm256/padcirc.log) 末尾显示：
+      - `TIME STEP = 172800`
+      - `TIME = 0.17280000E+06 s`
+      - `100.00% COMPLETE`
+      - `MPI terminated with Status = 0`
+    - 日志中未见：
+      - `WarnElev`
+      - `ErrorElev`
+- 当前判断：
+  - 这次 external 风格 `fort.15` 参数迁移是有效的，而且效果非常明显。
+  - `v43` 从上一版原参数 rerun 在约 `1.987 d` 触发 `ErrorElev`，变成了完整通过 `2 d`。
+  - `v45` 从上一版原参数 rerun 在约 `1.745 d` 触发 `ErrorElev`，变成了完整通过 `2 d`。
+  - 这说明对当前 `v43/v45` 来说，控制参数至少和网格质量同等重要，不能继续把短窗失稳单独归因于网格。
+- 未解决问题 / 风险：
+  - 这次并不是“只改 `fort.15` 而完全保留新 `fort.13`”，而是为了兼容 external 风格 `NOLIBF=2`，同步切到了兼容版 `fort.13`。
+  - 因此当前结论应表述为：
+    - `external 风格 fort.15 + compatible fort.13` 可以让 `v43/v45` 的 `2 d` 天文潮稳定通过
+    - 还不能单独断言“只换 `fort.15`、保留 oceanmesh2d 新 `fort.13` 也一定同样稳定”
+- 建议下一步：
+  1. 若用户目标是尽快拿稳定基线，建议直接把这套 `external 风格 fort.15 + compatible fort.13` 作为 `v43/v45` 的天文潮新基线。
+  2. 下一轮更有价值的是把 `v43` 或 `v45` 提级到更长窗口，例如 `10 d` 或 `30 d`，看稳定性是不是能持续，而不是再做同口径 `2 d` 重复短测。
+  3. 如果后续用户坚持“只保留 oceanmesh2d 新 `fort.13`”，则应再做一个单因素对照，把 `fort.13` 切回新版本、仅保留当前这版 external 风格 `fort.15`，单独验证兼容性。
+
+## 2026-04-19 v43 / v45 用更新后的 fort 文件补潮汐边界后重跑 2 天天文潮
+
+- 本次目标：
+  - 按用户要求，对以下两个由 `oceanmesh2d` 更新过的网格，基于其最新 `fort.*` 再跑一次 `2 d / 256 core` 的天文潮短测：
+    - [`data/test_mesh/v43_v27style_min3000`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v43_v27style_min3000)
+    - [`data/test_mesh/v45_v27style_min1000`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v45_v27style_min1000)
+- 关键处理：
+  - 两个源目录里的新 [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v43_v27style_min3000/adcirc_inputs/fort.15) / [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v45_v27style_min1000/adcirc_inputs/fort.15) 都是 `NBFR = 0`，没有天文潮开边界段。
+  - 因此本次采用“保留新模板控制参数 + 重新补 HAMTIDE 边界强迫”的口径：
+    - 保留新模板中的 `NWP = 2`
+    - 保留新模板中的 `TAU0 = -3`
+    - 保留新模板中的新 `SLAM0/SFEA0`
+    - 用 [`scripts/extract_hamtide_boundary.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/extract_hamtide_boundary.py) 重新提取 8 分潮边界
+    - 用 [`scripts/build_tidal_fort15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/build_tidal_fort15.py) 重新生成最终 `fort.15`
+- 实际新增运行目录：
+  - [`westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256)
+  - [`westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256)
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - `v43` rerun：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/fort.13)
+    - [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/fort.14)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/fort.15.template)
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/fort.15)
+    - [`hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/hamtide_boundary.csv)
+    - [`extract_hamtide_boundary.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/extract_hamtide_boundary.log)
+    - [`build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/build_tidal_fort15.log)
+    - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide2d_20260419_rerun_slurm256/submit_node91_256.slurm)
+  - `v45` rerun：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/fort.13)
+    - [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/fort.14)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/fort.15.template)
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/fort.15)
+    - [`hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/hamtide_boundary.csv)
+    - [`extract_hamtide_boundary.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/extract_hamtide_boundary.log)
+    - [`build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/build_tidal_fort15.log)
+    - [`submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260419_rerun_slurm256/submit_node92_256.slurm)
+- 已完成验证：
+  - `v43`：
+    - `hamtide_boundary.csv` 共 `1168` 条数据行，对应 `146 * 8` 个边界分潮值
+    - `bash -n run_adcirc.sh`
+    - `bash -n submit_node91_256.slurm`
+    - `sbatch --test-only`
+  - `v45`：
+    - `hamtide_boundary.csv` 共 `1360` 条数据行，对应 `170 * 8` 个边界分潮值
+    - `bash -n run_adcirc.sh`
+    - `bash -n submit_node92_256.slurm`
+    - `sbatch --test-only`
+  - `shellcheck`：
+    - 当前环境未安装，未执行
+- 已实际提交：
+  - `432 = adcirc_v43_r2`，`node91`，`256` 核
+  - `433 = adcirc_v45_r2`，`node92`，`256` 核
+- 最终结果：
+  - `v43`：
+    - `sacct -j 432`：
+      - `FAILED`
+      - `Elapsed = 00:01:07`
+      - `ExitCode = 1:0`
+    - 首次 `WarnElev`：
+      - `TIME STEP = 74054`
+      - `TIME = 0.14810800E+06 s`，约 `1.714 d`
+      - 节点 `27649 = (121.839387, 15.595942), depth 2188.53 m`
+    - `ErrorElev`：
+      - 日志匹配到 `** ERROR: Elevation.gt.ErrorElev, ADCIRC stopping. **`
+      - 对应告警前一行显示：
+        - `ELMAX = 1.0047E+003`
+        - 节点 `27858 = (122.099566, 15.896186), depth 2109.01 m`
+        - `TIME STEP = 85836`
+        - `TIME = 0.17167200E+06 s`，约 `1.987 d`
+    - 边界相关补充：
+      - 同一失稳带的 `SPEEDMAX` 节点 `28060 = (121.934304, 15.540020), depth 1734.57 m`
+      - 边界 CSV 中可见开边界节点 `28465 = (122.177458, 15.540001), depth 2416.59 m`
+  - `v45`：
+    - `sacct -j 433`：
+      - `FAILED`
+      - `Elapsed = 00:01:21`
+      - `ExitCode = 1:0`
+    - 首次 `WarnElev`：
+      - `TIME STEP = 72975`
+      - `TIME = 0.14595000E+06 s`，约 `1.689 d`
+      - 节点 `100869 = (122.173049, 15.779798), depth 2727.46 m`
+    - `ErrorElev`：
+      - `TIME STEP = 75399`
+      - `TIME = 0.15079800E+06 s`，约 `1.745 d`
+      - `ELMAX = 1.0030E+003`
+      - 节点 `95431 = (122.010111, 16.043087), depth 53.88 m`
+    - 边界相关补充：
+      - 同时 `SPEEDMAX` 仍打在开边界节点 `102534 = (122.280884, 15.540041), depth 3184.92 m`
+- 当前判断：
+  - 这次已经不是“旧 fort.15 忘了补潮汐边界”的问题，因为两条 rerun 都是补完 HAMTIDE 8 分潮后再跑的。
+  - `v43` 用更新后的 `fort.*` 后，仍在约 `1.99 d` 左右触发 `ErrorElev`，与此前 `v43` 长测原参数约 `2.02 d` 的失稳窗口非常接近。
+  - `v45` 用更新后的 `fort.*` 后，仍在约 `1.75 d` 左右触发 `ErrorElev`，与此前 `v45` 短测约 `1.75 d` 的结果基本一致。
+  - 因而目前看，这轮 `oceanmesh2d` 更新还没有实质性改变 `v43/v45` 的短窗天文潮稳定性结论。
+- 未解决问题 / 风险：
+  - `v43` 的首次告警、最终炸点与边界速度峰值都集中在 `121.84E - 122.18E / 15.54N - 15.90N` 一带，需要继续核对该带的边界几何与深水过渡。
+  - `v45` 的 `ErrorElev` 节点是浅水点，但 `SPEEDMAX` 仍由南侧深水开边界节点控制，说明失稳可能仍是“边界带驱动 + 内域响应”耦合，不宜只盯最终炸点单节点。
+- 建议下一步：
+  1. 若继续修 `v43`，优先把 `27649 / 27858 / 28060 / 28465` 这一带做局部诊断，尤其是 `15.54N` 一线边界附近的尺度和水深跃迁。
+  2. 若继续修 `v45`，不建议再把 `min1000` 当成当前稳定起点；它在补完潮汐边界后仍基本复现了旧的 `~1.75 d` 失稳。
+  3. 如果要做下一轮对照，建议在保留这次新 `fort.13` 参数场的前提下，优先把 `v43` 局部边界带再修一版，而不是先继续重复同口径 rerun。
+
+## 2026-04-18 更正：v27 当前应继续看长时序天文潮，不是风暴潮
+
+- 本次目标：
+  - 用户更正后，确认 `v27` 现阶段应继续验证的是长时序纯天文潮，而不是全时序风暴潮。
+- 实际动作：
+  - 已取消误开的全时序风暴潮作业：
+    - `JobID 417`
+    - `JobName adcirc_v27_saola_full`
+    - `State = CANCELLED`
+    - `Start = 2026-04-18T23:06:26+08:00`
+    - `End = 2026-04-18T23:07:26+08:00`
+  - 已回查现有 `v27` 长时序天文潮案例：
+    - [`westpac_v27_baseline_auto2_tide30d_256c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418)
+    - [`westpac_v27_baseline_auto2_tide30d_512c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/cancelled_or_partial/westpac_v27_baseline_auto2_tide30d_512c_20260418)
+- 已完成验证：
+  - `512` 核版本 `Job 360`：
+    - `CANCELLED`
+    - 属于被人工取消，不是模型炸解
+  - `256` 核版本 `Job 361`：
+    - `COMPLETED`
+    - `Elapsed = 00:06:31`
+    - `ExitCode = 0:0`
+    - `TIME STEP = 1296000`
+    - `TIME = 0.25920000E+07 s`
+    - `100.00% COMPLETE`
+    - `MPI terminated with Status = 0`
+    - 日志中未见 `WarnElev` 或 `ErrorElev`
+- 当前判断：
+  - `v27_baseline_auto2` 的长时序纯天文潮验证其实已经完成，而且 `30 d / 256 core` 是成功通过的。
+  - 因此在当前信息下，没有必要为了“继续验证 v27 长时序天文潮”再重复开一条同口径新作业。
+- 建议下一步：
+  1. 直接把 `Job 361` 作为 `v27` 长时序天文潮的稳定基线结果使用。
+  2. 后续重点放在拿 `v42` 等新网格去逼近这个基线，而不是继续重复 `v27` 的同口径 rerun。
+
+## 2026-04-18 v27_baseline_auto2 按 v42 同参数完成一次天文潮 rerun
+
+- 本次目标：
+  - 按用户要求，用与 `v42` 快速短测相同的参数口径，为 [`data/test_mesh/v27_baseline_auto2`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2) 再跑一次 `2 d / node91 / 256 core` 的纯天文潮短测。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建 rerun 目录：
+    - [`westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256)
+  - 新增提交脚本：
+    - [`westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/submit_node91_256.slurm)
+  - 其余输入文件直接复制自原始：
+    - [`westpac_v27_baseline_auto2_tide2d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418)
+- 已完成验证：
+  - `bash -n westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/run_adcirc.sh`
+  - `bash -n westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/submit_node91_256.slurm`
+  - `sbatch --test-only westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/submit_node91_256.slurm`
+  - `sbatch --test-only` 已确认：
+    - `node91`
+    - `256` 核
+- 已实际提交：
+  - `JobID 415`
+  - `JobName adcirc_v27_tide`
+  - `node91`
+  - `256` 核
+- 最终结果：
+  - `sacct -j 415`：
+    - `COMPLETED`
+    - `Elapsed = 00:01:14`
+    - `ExitCode = 0:0`
+  - [`westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418_rerun_slurm256/padcirc.log) 末尾显示：
+    - `TIME STEP = 86400`
+    - `TIME = 0.17280000E+06 s`
+    - `100.00% COMPLETE`
+    - `MPI terminated with Status = 0`
+  - 当前未见：
+    - `WarnElev`
+    - `ErrorElev`
+- 当前判断：
+  - `v27_baseline_auto2` 在和 `v42` 相同的短测参数下仍然稳定通过。
+  - 这进一步说明：
+    - 当前 ADCIRC 运行链本身没有系统性问题
+    - `v41/v42` 的不稳定主要还是网格/边界/水深处理导致，而不是提交脚本或基础控制参数本身
+- 建议下一步：
+  1. 继续把 `v27` 作为稳定基线对照，不建议轻易覆盖原始通过案例。
+  2. 后续比较 `v42` 时，优先对照：
+     - `v27` 可完整通过
+     - `v42` 能撑到 `1.836 d` 但仍炸于南侧开边界带
+  3. 如果继续迭代新网格，应尽量让新版本先逼近 `v27` 的短窗稳定性，再谈长窗测试。
+
+## 2026-04-18 v42_open100km_min1000_dist4_limslope 快速天文潮短测
+
+- 本次目标：
+  - 对 [`data/test_mesh/v42_open100km_min1000_dist4_limslope`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v42_open100km_min1000_dist4_limslope) 做一个 `2 d / 256 core` 的快速纯天文潮短测，判断 `lim_bathy_slope` 是否比 `v41` 更能延后炸解。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建网格检查目录：
+    - [`data/test_mesh/v42_open100km_min1000_dist4_limslope/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v42_open100km_min1000_dist4_limslope/mesh_check)
+  - 新建运行目录：
+    - [`westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256)
+  - 关键生成/修改文件：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/fort.13)
+    - [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/fort.14)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/fort.15.template)
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/fort.15)
+    - [`hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/hamtide_boundary.csv)
+    - [`build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/build_tidal_fort15.log)
+    - [`extract_hamtide_boundary.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/extract_hamtide_boundary.log)
+    - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v42_open100km_min1000_dist4_limslope_tide2d_20260418_slurm256/submit_node91_256.slurm)
+- 已完成验证：
+  - `run_record.txt` 已确认关键网格指标：
+    - `nodes = 133535`
+    - `elems = 247183`
+    - `open_boundary_nodes = 156`
+    - `boundary_source = strengthened clean + native auto(distance) + endpoint trimming + lim_bathy_slope`
+    - `open_boundary_3_edge_km_max = 249.733`
+  - 新补做的网格检查：
+    - `python3 scripts/check_fort14_mesh.py --fort14 .../fort.14 --output-dir .../mesh_check`
+    - 结果：
+      - `Repeated boundary nodes = 83`
+      - `Extreme depth-jump edges = 213`
+      - `Extreme adjacent area-ratio edges = 0`
+    - 对比 `v41`：
+      - `v41` 的 `Extreme depth-jump edges = 279`
+      - `v42` 下降到 `213`
+  - 潮汐边界已提取：
+    - `hamtide_boundary.csv` 共 `1249` 行
+  - 提交前检查已通过：
+    - `bash -n run_adcirc.sh`
+    - `bash -n submit_node91_256.slurm`
+    - `sbatch --test-only`
+- 已实际提交：
+  - `JobID 413`
+  - `JobName adcirc_v42_tide`
+  - `node91`
+  - `256` 核
+- 最终结果：
+  - `sacct -j 413`：
+    - `FAILED`
+    - `Elapsed = 00:01:24`
+    - `ExitCode = 1:0`
+  - 首个 `WarnElev`：
+    - `TIME = 0.99282000E+05 s`
+    - 约 `1.149 d`
+    - 节点与 `v41` 相同：
+      - `161 = (136.880085, 37.153299), depth 28.94 m`，陆边界节点
+      - `764 = (137.005745, 37.172322), depth 60.41 m`
+  - 最终失败：
+    - `TIME = 0.15861200E+06 s`
+    - 约 `1.836 d`
+    - `ErrorElev`：
+      - `93030 = (122.356563, 15.840376), depth 4262.44 m`
+      - `94027 = (122.375659, 15.540004), depth 3878.40 m`，开边界节点
+  - 退出前最后一组 `WarnElev`：
+    - `101201 = (122.454932, 18.406805), depth 718.53 m`
+    - `101196 = (122.230095, 18.519214), depth 5.99 m`
+- 当前判断：
+  - `v42` 仍然没有通过 `2 d` 纯天文潮短测。
+  - 但和已有 `v41` 系列相比，它是目前最好的一个：
+    - `v41` 基线失败在 `1.570 d`
+    - `v41 + CF=0.005` 失败在 `1.620 d`
+    - `v42 limslope` 失败在 `1.836 d`
+  - 这说明 `lim_bathy_slope` 至少对“延后失稳”是有帮助的。
+  - 同时，最终爆点仍然回到南侧深水开边界附近，说明主矛盾没有根治。
+- 未解决问题 / 风险：
+  - 首个 `WarnElev` 仍然和 `v41` 一样，先在北侧 `161/764` 一带出现。
+  - 最长开边界段仍然是 `249.733 km`，这个高风险几何特征并没有被 `v42` 消掉。
+  - `Repeated boundary nodes = 83` 仍然存在。
+- 建议下一步：
+  1. 如果继续沿着 `v42` 方向优化，优先保留 `lim_bathy_slope`。
+  2. 下一步应该把重点放在南侧深水开边界带，而不是全域控制参数：
+     - 缩短过长开边界段
+     - 改善边界邻近带的尺度/水深过渡
+     - 必要时再叠加局部增摩
+  3. 目前 `v42` 可以视为比 `v41` 更有希望的基础版本，但还不能进入长窗纯潮汐测试。
+
+## 2026-04-18 v41 单因素对照：CF=0.005 vs PW13=0.03
+
+- 本次目标：
+  - 基于失败的 [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256)，做两个 `2 d / 256 core` 单因素短测，对比“单独提高底摩擦”与“单独切换到 `primitive_weighting_in_continuity_equation`”哪一个更有帮助。
+- 新增案例目录：
+  - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256)
+  - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256)
+- 实际修改文件：
+  - `cf005` 案例：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256/fort.13)
+      - 统一 `quadratic_friction_coefficient_at_sea_floor = 0.005`
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256/fort.15)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256/fort.15.template)
+      - 标题改为 `V41_CF005`
+      - `CF = 0.005`
+    - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_cf005_20260418_slurm256/submit_node91_256.slurm)
+      - `JobName = adcirc_v41_cf005`
+      - 固定到 `node91 / 256`
+  - `pw13` 案例：
+    - [`fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256/fort.13)
+      - 改为统一 `primitive_weighting_in_continuity_equation = 0.03`
+    - [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256/fort.15)
+    - [`fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256/fort.15.template)
+      - 标题改为 `V41_PW13`
+      - `NWP` 属性名改为 `primitive_weighting_in_continuity_equation`
+      - 保留 `TAU0 = -1`
+      - 保留 `CF = 0.0025`
+    - [`submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_pw13_20260418_slurm256/submit_node92_256.slurm)
+      - `JobName = adcirc_v41_pw13`
+      - 固定到 `node92 / 256`
+- 已完成验证：
+  - 两个案例都通过：
+    - `bash -n run_adcirc.sh`
+    - `bash -n submit_*.slurm`
+    - `sbatch --test-only`
+  - 正式提交结果：
+    - `410 adcirc_v41_cf005` on `node91`
+    - `411 adcirc_v41_pw13` on `node92`
+- 最终结果：
+  - 基线 `v41` 原始案例（`407`）：
+    - 首个 `WarnElev`：`TIME = 0.10281200E+06 s`，约 `1.190 d`
+    - 最终失败：`TIME = 0.13568400E+06 s`，约 `1.570 d`
+    - `ErrorElev` 对应主爆点：
+      - `94026 = (122.425004, 15.629039), depth 4314.16 m`
+      - `94027 = (122.375659, 15.540004), depth 3878.40 m`，开边界节点
+  - `cf005` 案例（`410`）：
+    - `State = FAILED`
+    - `Elapsed = 00:01:20`
+    - 首个 `WarnElev`：
+      - `TIME = 0.13493800E+06 s`，约 `1.562 d`
+      - `92053 = (122.213355, 15.791297), depth 3426.12 m`
+      - `93035 = (122.091908, 15.540006), depth 2035.58 m`，开边界节点
+    - 最终失败：
+      - `TIME = 0.14000800E+06 s`，约 `1.620 d`
+      - `ErrorElev`：
+        - `94026`
+        - `94027`
+    - 退出前最后一组 `WarnElev`：
+      - `101201 = (122.454932, 18.406805), depth 718.53 m`
+      - `101596 = (122.225928, 18.549372), depth 48.61 m`
+  - `pw13` 案例（`411`）：
+    - `State = FAILED`
+    - `Elapsed = 00:01:12`
+    - 首个 `WarnElev`：
+      - `TIME = 0.12454400E+06 s`，约 `1.441 d`
+      - `91555 = (122.155836, 15.793562), depth 2657.19 m`
+      - `92553 = (122.006353, 15.540013), depth 1814.49 m`，开边界节点
+    - 最终失败：
+      - `TIME = 0.12725600E+06 s`，约 `1.473 d`
+      - `ErrorElev`：
+        - `91558 = (121.933388, 15.635918), depth 1315.89 m`
+        - `91560 = (121.875677, 15.540002), depth 1955.59 m`，开边界节点
+- 当前判断：
+  - 单独提高底摩擦到 `CF = 0.005` 有一定正向效果：
+    - 首个报警时间从 `1.190 d` 推迟到 `1.562 d`
+    - 最终失败时间从 `1.570 d` 推迟到 `1.620 d`
+    - 但只延后了约 `0.05 d`，没有根治
+  - 单独切到统一 `PW13 = 0.03` 明显更差：
+    - 最终失败时间缩短到 `1.473 d`
+    - 且更直接地在南侧主问题带 `121.9-122.4E / 15.5-15.8N` 爆掉
+- 未解决问题 / 风险：
+  - 这组对照进一步说明：
+    - `primitive weighting 0.03` 不是当前 `v41` 的正确修复方向
+    - 更高底摩擦可能有帮助，但收益有限
+  - 三个案例的主失稳带仍反复回到南侧深水开边界附近及其相邻内部节点，网格/边界离散仍是主要矛盾。
+- 建议下一步：
+  1. 不建议继续沿着统一 `PW13=0.03` 这条线往下试。
+  2. 如果继续做数值参数试验，优先考虑：
+     - 在 `CF=0.005` 基础上做局部而不是全域增摩
+     - 或对南侧开边界邻近带做针对性网格/水深修正
+  3. 目前更值得投入的方向仍然是南侧开边界段的尺度与 bathy 过渡，而不是全域 `TAU0` 类控制量。
+
+## 2026-04-18 v41_open100km_min1000_dist3_cleantrim 已提交 tide2d_256c 天文潮短测
+
+- 本次目标：
+  - 为 [`data/test_mesh/v41_open100km_min1000_dist3_cleantrim`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v41_open100km_min1000_dist3_cleantrim) 建立并提交一个 `2 d`、`256` 核的纯天文潮短测，先验证这版网格是否能稳定进入时间推进。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256)
+  - 新增/生成的关键文件：
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.13)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.14)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.15.template)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/fort.15)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/hamtide_boundary.csv)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/extract_hamtide_boundary.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/extract_hamtide_boundary.log)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/build_tidal_fort15.log)
+    - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/submit_node91_256.slurm)
+- 已完成验证：
+  - `run_record.txt` 已确认本网格关键指标：
+    - `nodes = 133535`
+    - `elems = 247183`
+    - `open_boundary_nodes = 162`
+    - `open_boundary_3_edge_km_max = 249.733`
+  - 网格检查已完成：
+    - `python3 scripts/check_fort14_mesh.py --fort14 .../fort.14 --output-dir .../mesh_check`
+    - 结果显示：
+      - `Boundary edges not on exterior = 0`
+      - `Exterior edges not covered by any boundary chain = 0`
+      - `Repeated boundary nodes = 83`
+      - `Extreme depth-jump edges = 279`
+  - 潮汐边界已成功提取：
+    - `python3 scripts/extract_hamtide_boundary.py ...`
+    - 生成 `hamtide_boundary.csv`
+  - `fort.15` 已成功生成：
+    - `python3 scripts/build_tidal_fort15.py ... --runday 2.0`
+    - 当前关键设置：
+      - `NWS = 0`
+      - `DTDP = 2`
+      - `RNDAY = 2`
+      - `NBFR = 8`
+  - 提交前检查已通过：
+    - `bash -n westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/run_adcirc.sh`
+    - `bash -n westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/submit_node91_256.slurm`
+    - `sbatch --test-only westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/submit_node91_256.slurm`
+  - `sbatch --test-only` 显示：
+    - 计划在 `node91`
+    - `256` 核
+- 已实际提交：
+  - `JobID 407`
+  - `JobName adcirc_v41_tide`
+  - `node91`
+  - `256` 核
+- 截至本次检查：
+  - `squeue -j 407`：已退出队列
+  - `sacct -j 407` 已确认：
+    - `407 adcirc_v41_tide FAILED`
+    - `Elapsed = 00:01:19`
+    - `ExitCode = 1:0`
+  - `scontrol show job 407` 已确认：
+    - `StartTime = 2026-04-18T22:27:57+08:00`
+    - `NodeList = node91`
+    - `NumCPUs = 256`
+  - [`westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/slurm-407.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v41_open100km_min1000_dist3_cleantrim_tide2d_20260418_slurm256/slurm-407.out) 已确认：
+    - `adcprep step 1/2` 完成
+    - 已进入 `padcirc`
+    - 之后出现连续 `WarnElev`
+  - 最终推进到：
+    - `TIME STEP = 67842`
+    - `TIME = 0.13568400E+06 s`
+    - 约 `1.570 d`
+  - 首次 `WarnElev`：
+    - `TIME STEP = 51406`
+    - `TIME = 0.10281200E+06 s`
+    - 约 `1.190 d`
+    - `ELMAX` 节点 `161`：`(136.880085, 37.153299)`，depth `28.94 m`，陆边界节点
+    - `SPEEDMAX` 节点 `764`：`(137.005745, 37.172322)`，depth `60.41 m`，非开边界节点
+  - 退出前最后一组 `WarnElev`：
+    - `ELMAX` 节点 `101201`：`(122.454932, 18.406805)`，depth `718.53 m`，非开边界节点
+    - `SPEEDMAX` 节点 `101367`：`(122.156778, 18.540167)`，depth `10.94 m`，非开边界节点
+  - 末尾日志特征：
+    - `padcirc.log` 只看到持续抬升的 `WarnElev`
+    - 未直接看到 `ErrorElev`
+    - 最后是 `MPI terminated with Status = 0`，随后 `srun` 报 `tasks 0-255: Exited with exit code 1`
+- 未解决问题 / 风险：
+  - `v41` 没有通过 `2 d` 纯天文潮短测，失败窗口仍落在 `1-2 d` 区间内。
+  - 这次失稳并不完全像前几版那样直接锁定南侧深水开边界：
+    - 首次 `WarnElev` 出现在高纬北侧一带
+    - 最后退出前的报警转移到 `122E, 18.5N` 一带的内部/近岸浅水节点
+  - `open_boundary_3_edge_km_max = 249.733 km` 仍是明显风险点，但当前还不能把这次失败单独归因给那一段。
+  - 网格检查中的 `Repeated boundary nodes = 83` 与 `Extreme depth-jump edges = 279` 仍需继续与报警路径对照。
+- 建议下一步：
+  1. 不建议直接把 `v41` 扩到更长纯天文潮窗口。
+  2. 下一步应先沿着这次两段报警区做回查：
+     - 北侧 `136.9-137.0E, 37.15-37.17N`
+     - 中低纬 `122.15-122.45E, 18.41-18.54N`
+  3. 同时重点检查：
+     - 这些节点附近是否存在异常窄三角形、尺度突变、浅深水过渡过急
+     - 是否与 `v41` 的 `cleantrim/dist3` 规则有关
+     - 过长开边界段是否通过潮汐传播把问题传入内部节点
+
+## 2026-04-18 v40_saola_hkpeak_2p5d 从 node92 迁移到 node91 重跑
+
+- 本次目标：
+  - 按用户要求终止正在 `node92` 上运行的 `v40` 风暴潮短窗任务，并改为在 `node91` 上继续使用 `256` 核重跑，避免与 `v39` 全时序风暴潮继续共享同一节点。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新增提交脚本：
+    - [`westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/submit_node91_256.slurm)
+- 已完成验证：
+  - 原任务 `403` 已执行：
+    - `scancel 403`
+  - `sacct -j 403` 确认：
+    - `403 adcirc_v40_saola CANCELLED by 20002`
+    - 结束时间 `2026-04-18T22:15:22+08:00`
+  - 新脚本已通过：
+    - `bash -n westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/submit_node91_256.slurm`
+    - `sbatch --test-only .../submit_node91_256.slurm`
+  - `sbatch --test-only` 显示：
+    - 可在 `node91` 使用 `256` 核启动
+- 已实际提交：
+  - 新任务 `JobID 405`
+  - `JobName adcirc_v40_saola`
+  - `node91`
+  - `256` 核
+- 截至本次检查：
+  - `squeue -j 405`：
+    - `RUNNING`
+    - 已在 `node91` 启动
+  - [`westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/slurm-405.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/slurm-405.out) 显示：
+    - `adcprep step1` 已完成
+    - `adcprep step2` 正常继续
+    - 当前已进入正式重跑流程
+- 后续结果更新：
+  - `sacct -j 405` 现已显示：
+    - `405 adcirc_v40_saola COMPLETED`
+    - `ExitCode = 0:0`
+    - `Elapsed = 00:02:52`
+    - `Start = 2026-04-18T22:15:53+08:00`
+    - `End = 2026-04-18T22:18:45+08:00`
+  - [`westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/slurm-405.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v40_open70km_min1000_trimmed_saola_hkpeak_2p5d_20260418_slurm256/slurm-405.out) 末尾显示：
+    - `TIME STEP = 216000`
+    - `TIME = 0.21600000E+06 s`
+    - `100.00% COMPLETE`
+    - `MPI terminated with Status = 0`
+  - 说明：
+    - 这次迁移到 `node91` 的 `v40 saola_hkpeak_2p5d` 重跑已经完整跑完 `2.5 d` 风暴潮窗口
+    - 中后段出现过 `WarnElev`
+    - 但最终没有 `ErrorElev`
+- 相关并行任务：
+  - `399 adcirc_v39_saola_full` 仍在 `node92` 上运行，未受影响
+- 建议下一步：
+  1. 继续盯 `405`，重点看它在独占 `node91` 后，物理推进速度是否比旧 `403` 更快。
+  2. 继续对比：
+     - `405 v40_saola`
+     - `402 v40_tide`（已在约 `1.56 d` 炸解）
+     - 判断风暴潮在脱离 `node92` 共享后是否仍表现出明显更长的稳定窗口。
+
+## 2026-04-18 v39_open100km_min500_trimmed 已提交 Saola 全时序风暴潮 256 核任务
+
+- 本次目标：
+  - 为 [`data/test_mesh/v39_open100km_min500_trimmed`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v39_open100km_min500_trimmed) 启动一个真正带 `NWS=19` 风场强迫的 Saola 全时序风暴潮案例，而不是继续沿用当前 `saola_hkpeak_2p5d` 目录里已经被后续 `fort.15` 重建覆盖成 `NO wind forcing` 的配置。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256)
+  - 新增/生成的关键文件：
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.13)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.14)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.15.template)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.15)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/hamtide_boundary.csv)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/NWS_19_fort.22`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/NWS_19_fort.22)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.22`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.22)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.22.raw_besttrack`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/fort.22.raw_besttrack)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/build_tidal_fort15.log)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/submit_node92_256.slurm)
+- 已完成验证：
+  - 全时序事件来源采用：
+    - [`archive/runs/events/2023/saola_2023234N18128_exec_full_aswipfix_20260417/README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/events/2023/saola_2023234N18128_exec_full_aswipfix_20260417/README.md)
+    - 事件起止时间：`2023-08-22 00:00:00 UTC` 到 `2023-09-03 21:00:00 UTC`
+    - `RNDAY = 12.875`
+  - `fort.15.template` 以 archive 全时序风暴潮案例为种子，保留：
+    - `NWS = 19`
+    - `NRAMP = 1`
+    - `DTDP = 1`
+    - 日期行 `2023 8 22 0 1 1.0`
+  - 同时把 `SLAM0, SFEA0` 改成 `v39` 网格当前使用的：
+    - `122.873824 22.356190`
+  - 新 `fort.15` 已由 [`scripts/build_tidal_fort15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/build_tidal_fort15.py) 重建，确认包含：
+    - `NWS = 19`
+    - `RNDAY = 12.875`
+    - `8` 个潮汐分潮边界
+    - `5` 个潮位站时序输出
+  - 提交前检查已完成：
+    - `bash -n westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/run_adcirc.sh`
+    - `bash -n westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/submit_node92_256.slurm`
+    - `sbatch --test-only westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/submit_node92_256.slurm`
+  - `sbatch --test-only` 结果：
+    - 计划在 `node92`
+    - `256` 核
+- 已实际提交：
+  - `JobID 399`
+  - `JobName adcirc_v39_saola_full`
+  - `node92`
+  - `256` 核
+  - `slurm` 输出：
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/slurm-399.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/slurm-399.out)
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/slurm-399.err`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/slurm-399.err)
+- 截至本次检查：
+  - `sacct -j 399`：
+    - `RUNNING`
+    - `Start = 2026-04-18T21:30:49+08:00`
+  - `slurm-399.out` 已确认：
+    - `adcprep step 1/2` 已完成
+    - `fort.15` 被正确识别为 `NWS=+-19 Asymmetric Holland wind v2.0 forcing`
+    - `padcirc` 已进入时间步推进
+    - 最新已见：
+      - `TIME STEP = 27900`
+      - `2.51% COMPLETE`
+      - `TIME = 0.27900000E+05 s`
+  - 二次回查（约 `Elapsed = 00:02:26`）：
+    - `squeue -j 399` 仍为 `RUNNING`
+    - [`westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/padcirc.log) 已推进到：
+      - `TIME STEP = 107014`
+      - `TIME = 0.10701400E+06 s`
+      - 约 `1.239` 天
+    - 已出现连续 `WarnElev`：
+      - `ELMAX = 2.2135E+001` at node `14633`
+      - `SPEEDMAX = 1.6340E+001` at node `21494`
+    - 这组节点与此前 `v39 saola_hkpeak_2p5d` 末期报警节点一致，说明当前全时序风暴潮已经进入同一类高风险区，但尚未炸解
+  - `slurm-399.err` 当前仅有：
+    - `adcprep step 1/2 exited with code 1, but completion marker was found`
+    - 这是当前 `run_adcirc.sh` 已兼容处理的旧版 `adcprep` 非零返回现象，不是致命错误
+- 未解决问题 / 风险：
+  - 这只是刚起跑，当前还不能说明长时风暴潮一定稳定
+  - `v39 tide10d` 仍然在约 `2.023 d` 失败，说明南侧深水开边界带依旧是首要风险区
+  - archive 全时序模板中的 `5` 个站点在 `v39` 网格上如果偏离单元，`adcprep` 可能会给出最近单元警告，但通常不阻塞计算
+- 建议下一步：
+  1. 继续用 `squeue -j 399` 和 `tail -f westpac_v39_open100km_min500_trimmed_saola_full_20260418_slurm256/padcirc.log` 观察。
+  2. 如果后面出现 `WarnElev` 或 `ErrorElev`，优先记录：
+     - 首个报警时间
+     - 报警节点号
+     - 是否仍然集中在南侧开边界深水带
+  3. 若该全时序事件能明显超过 `2.023 d`，再和 `v39 tide10d` 的纯潮汐炸解时间对照分析风场是否在“稳定化”还是“加速失稳”。
+
+## 2026-04-18 v39_open100km_min500_trimmed 已提交 tide10d_dt1_256c 复跑
+
+- 本次目标：
+  - 针对 `v39 tide10d_256c` 在约 `2.023` 天失败的情况，单独把 `DTDP` 从 `2` 改为 `1`，发起新的 `10d tide`、`256` 核复跑，验证缩步长是否能显著延后或消除炸解。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418)
+  - 新增/生成：
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.13)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.14)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.15)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/fort.15.template)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/hamtide_boundary.csv)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/submit_node91_256.slurm)
+- 已完成验证：
+  - 该目录直接复用刚才失败的 `westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418` 输入，只修改：
+    - `DTDP: 2 -> 1`
+  - 其余关键设置保持不变：
+    - `NWS = 0`
+    - `RNDAY = 10`
+    - 起报时间不变
+    - 网格、潮汐边界、摩阻等均不变
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - `JobID 397`
+    - `node91`
+    - `256` 核
+- 截至本次检查：
+  - `squeue -j 397`：已退出队列
+  - `sacct -j 397 -X`：`FAILED`
+  - [`westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/slurm-397.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_dt1_256c_20260418/slurm-397.out) 显示：
+    - `adcprep` 已完成
+    - `padcirc` 最终在 `TIME STEP = 174809` 触发 `** ERROR: Elevation.gt.ErrorElev **`
+- 最终结果：
+  - `Elapsed = 00:03:06`
+  - `ExitCode = 1:0`
+  - `TIME = 0.17480900E+06 s`
+  - 约 `2.023` 天
+  - 与 `395 (DTDP=2)` 对比：
+    - `395`：`TIME STEP = 87405`，`TIME = 0.17481000E+06 s`
+    - `397`：`TIME STEP = 174809`，`TIME = 0.17480900E+06 s`
+    - 失败步数几乎翻倍，但失败物理时间几乎完全一样，只差 `1 s`
+- 致命节点与代表报警节点：
+  - `ELMAX = 1.0031E+003` at node `212296`
+    - `node 212296`：`(122.693710, 15.704754)`，depth `5626.78 m`，内部节点
+  - `SPEEDMAX = 3.1684E+002` at node `210628`
+    - `node 210628`：`(122.496152, 15.540001)`，depth `4281.33 m`，开边界节点
+  - 其他同步放大的节点与 `395` 相同：
+    - `214646`：`(123.102014, 15.540000)`，开边界节点
+    - `216956`：`(123.108329, 16.427618)`，内部节点
+    - `207917`：`(122.459978, 16.617609)`，内部节点
+    - `199532`：`(121.892613, 15.874149)`，内部节点
+- 当前判断：
+  - 这次 `dt1` 复跑是一个干净的单因素试验：
+    - 只改时间步
+    - 其余输入不动
+  - 结果已经可以更明确地排除“仅由时间步过大导致”的解释：
+    - `DTDP=1` 没有把失败物理时间往后推
+    - 只是把失败步数翻倍
+  - 致命区也没有变化，仍然是南侧开边界附近的深水带：
+    - 开边界节点 `210628`
+    - 邻近内部节点 `212296`
+- 未解决问题 / 风险：
+  - 当前已经可以确认：继续单独缩时间步的收益非常有限
+  - 主风险仍然不是时间步本身，而是南侧开边界附近的动力响应
+- 建议下一步：
+  1. 现在不建议继续沿着 `DTDP` 单独往下试。
+  2. 优先回到南侧开边界附近的动力问题：
+     - `210628`
+     - `212296`
+     - `214646`
+     - `206092`
+  3. 若后续继续试网格，评价标准不应再看“步数有没有变多”，而应看“失败物理时间是否真正后移”。
+
+## 2026-04-18 v39_open100km_min500_trimmed 已提交 tide10d_256c 长时稳定性测试
+
+- 本次目标：
+  - 在 `v39_open100km_min500_trimmed` 已通过 `2d tide` 与 `2.5d storm` 短测的基础上，继续发起一个 `10d tide`、`256` 核的长时稳定性测试。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418)
+  - 新增/生成：
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.13)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.14)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.15.template)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/hamtide_boundary.csv)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/fort.15)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/build_tidal_fort15.log)
+    - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/submit_node91_256.slurm)
+- 已完成验证：
+  - `fort.15` 已由 [`scripts/build_tidal_fort15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/build_tidal_fort15.py) 重生：
+    - `NWS = 0`
+    - `DTDP = 2`
+    - `RNDAY = 10`
+    - 起报时间仍为 `2020-01-01T00:00:00Z`
+  - 提交脚本已通过：
+    - `bash -n westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/run_adcirc.sh`
+    - `bash -n westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/submit_node91_256.slurm`
+    - `sbatch --test-only westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/submit_node91_256.slurm`
+  - 这次新的 `submit_node91_256.slurm` 已把 Slurm 输出路径固定到 case 目录本身，不再落到仓库根目录。
+  - 已实际提交：
+    - `JobID 395`
+    - `node91`
+    - `256` 核
+- 截至本次检查：
+  - `squeue -j 395`：已退出队列
+  - `sacct -j 395 -X`：`FAILED`
+  - [`westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/slurm-395.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v39_open100km_min500_trimmed_tide10d_256c_20260418/slurm-395.out) 显示：
+    - `adcprep` 已完成
+    - `padcirc` 最终在 `TIME STEP = 87405` 触发 `** ERROR: Elevation.gt.ErrorElev **`
+  - 最终结果：
+    - `Elapsed = 00:02:04`
+    - `ExitCode = 1:0`
+    - `TIME = 0.17481000E+06 s`
+    - 约 `2.023` 天
+    - 相比 `v39 tide2d` 完整跑到 `2.000` 天，只多坚持了约 `2010 s`，也就是约 `33.5` 分钟
+  - 致命节点与代表性报警节点：
+    - `ELMAX = 1.0083E+003` at node `212296`
+      - `node 212296`：`(122.693710, 15.704754)`，depth `5626.78 m`，内部节点
+    - `SPEEDMAX = 3.2022E+002` at node `210628`
+      - `node 210628`：`(122.496152, 15.540001)`，depth `4281.33 m`，开边界节点
+    - 其他同步放大的节点：
+      - `214646`：`(123.102014, 15.540000)`，depth `5105.81 m`，开边界节点
+      - `216956`：`(123.108329, 16.427618)`，depth `4941.70 m`，内部节点
+      - `207917`：`(122.459978, 16.617609)`，depth `2621.72 m`，内部节点
+      - `199532`：`(121.892613, 15.874149)`，depth `1679.17 m`，内部节点
+- 当前判断：
+  - `v39` 已经从“短测通过”进入“长时稳定性验证”阶段。
+  - `10d tide` 前段确实稳定，但最终还是在略晚于 `2d` 终点的位置炸解了。
+  - 这说明：
+    - `2d tide` 短测只能证明“前两天稳定”
+    - 不能证明这张网格具备真正的长时潮汐稳定性
+  - 炸解区与 `v39 tide2d` 末期报警区高度一致，仍然集中在南侧开边界附近的深水带：
+    - `206092`（`2d tide` 末期报警）在 `(122.126676, 15.614776)`
+    - `210628` / `212296`（`10d tide` 致命区）在 `(122.496152, 15.540001)` / `(122.693710, 15.704754)`
+- 未解决问题 / 风险：
+  - 当前已经可以确认：`v39` 还不能直接进入 `30d tide`，因为它在刚越过 `2d` 后不久就会演化成 `ErrorElev`
+  - 风险主区仍然是南侧开边界附近的深水带，不是随机位置
+- 建议下一步：
+  1. 现在不建议直接上 `v39 tide30d_256c`。
+  2. 优先回头处理南侧开边界附近的深水响应与边界定义，再复跑 `10d tide`。
+  3. 若继续做对照试验，最有价值的是比较：
+     - `v39 tide2d` 末期报警节点 `206092`
+     - `v39 tide10d` 致命节点 `212296`、`210628`
+     - 它们与南侧开边界线的位置关系
+
+## 2026-04-18 v39_open100km_min500_trimmed 使用 256 核提交 tide2d 与 saola_hkpeak_2p5d
+
+- 本次目标：
+  - 对 [`data/test_mesh/v39_open100km_min500_trimmed`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v39_open100km_min500_trimmed) 建立 ADCIRC `tide2d` 与 `saola_hkpeak_2p5d` 两个 256 核 Slurm 测试目录并实际提交运行。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成网格检查目录：
+    - [`data/test_mesh/v39_open100km_min500_trimmed/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v39_open100km_min500_trimmed/mesh_check)
+  - 新建运行目录：
+    - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256)
+    - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256)
+  - 新增/生成的关键文件：
+    - tide:
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.13)
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.14)
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.15.template)
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/hamtide_boundary.csv)
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/fort.15)
+      - [`westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/submit_node91_256.slurm)
+    - storm:
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.13)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.14)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.15.template)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/NWS_19_fort.22`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/NWS_19_fort.22)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.22`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.22)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/hamtide_boundary.csv)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/fort.15)
+      - [`westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v39_open100km_min500_trimmed_saola_hkpeak_2p5d_20260418_slurm256/submit_node92_256.slurm)
+- 已完成验证：
+  - 对 `v39` 网格执行了：
+    - `python3 scripts/check_fort14_mesh.py --fort14 data/test_mesh/v39_open100km_min500_trimmed/adcirc_inputs/fort.14 --output-dir data/test_mesh/v39_open100km_min500_trimmed/mesh_check`
+  - 网格结构检查结果：
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Duplicate consecutive boundary nodes = 0`
+    - `Repeated boundary nodes = 91`
+    - `Extreme depth-jump edges = 225`
+  - `HAMTIDE` 边界常数已成功提取：
+    - `westpac_v39_open100km_min500_trimmed_tide2d_20260418_slurm256/hamtide_boundary.csv`
+    - 同文件已复制到 storm 目录
+  - `fort.15` 已成功生成：
+    - tide：起报时间 `2020-01-01T00:00:00Z`，`RNDAY = 2.0`
+    - storm：起报时间 `2023-08-30T00:00:00Z`，`RNDAY = 2.5`
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - tide：`JobID 392`，`node91`，`256` 核
+    - storm：`JobID 393`，`node92`，`256` 核
+- 截至本次检查：
+  - `squeue -j 392,393`：两者均已退出队列
+  - `sacct -j 392,393 -X`：
+    - `392 adcirc_v39_tide COMPLETED`
+    - `393 adcirc_v39_saola COMPLETED`
+  - `392`：
+    - `Elapsed = 00:02:00`
+    - `ExitCode = 0:0`
+    - 最终完成到 `TIME STEP = 86400`
+    - `TIME = 0.17280000E+06 s`
+    - 虽然末期出现连续 `WarnElev`，但最终完整跑完
+    - 代表末期报警节点：
+      - `206092`：`(122.126676, 15.614776)`，depth `1840.77 m`，内部节点
+  - `393`：
+    - `Elapsed = 00:02:13`
+    - `ExitCode = 0:0`
+    - 最终完成到 `TIME STEP = 108000`
+    - `TIME = 0.21600000E+06 s`
+    - 前期和末期都出现了连续 `WarnElev`，但最终也完整跑完
+    - 早期代表报警节点：
+      - `50143`：`(130.524208, 32.883054)`，depth `20.80 m`，陆边界节点
+      - `50142`：`(130.516711, 32.884548)`，depth `4.80 m`，陆边界节点
+      - `49057`：`(130.540030, 32.897081)`，depth `37.59 m`，陆边界节点
+    - 末期代表报警节点：
+      - `14633`：`(121.536657, 39.550890)`，depth `1.00 m`，陆边界节点
+      - `21494`：`(121.533814, 39.585265)`，depth `12.35 m`，陆边界节点
+  - Slurm 标准输出当前写在仓库根目录：
+    - [`slurm-392.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/slurm-392.out)
+    - [`slurm-393.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/slurm-393.out)
+- 当前判断：
+  - `v39` 这两个 256 核 case 都顺利过了 `adcprep` 和并行启动，并且最终完整跑完，没有出现 `ErrorElev`。
+  - 这是一个明显比前几版更稳的信号：
+    - `tide2d` 能完整跑完
+    - `storm` 也能完整跑完
+  - 但它不是“完全无警告”的干净解：
+    - `tide2d` 末期仍有连续 `WarnElev`
+    - `storm` 前期和末期都有连续 `WarnElev`
+  - 这些报警点当前更多落在内部/陆边界浅水区，而不是之前那类典型南侧开边界炸解模式。
+- 未解决问题 / 风险：
+  - 尽管 `392/393` 都完成，但连续 `WarnElev` 说明该网格仍不是“完全干净”的最终版本。
+  - 后续如果继续加复杂强迫或延长时长，这些报警区仍可能再次成为风险点。
+- 建议下一步：
+  1. 可以把 `v39_open100km_min500_trimmed` 作为当前最有希望的候选网格继续往下做更严一点的验证。
+  2. 下一轮如果要继续比稳定性，优先检查：
+     - tide 末期内部节点 `206092`
+     - storm 的陆边界浅水区节点 `50143/50142/49057/14633/21494`
+  3. 若后续要做更长时长或更强事件测试，建议优先观察这些报警点是否会先放大，而不是先盯南侧开边界。
+
+## 2026-04-18 v38 tide2d 已降步长到 DTDP=1 复跑
+
+- 本次目标：
+  - 核对 `v38` 天文潮与风暴潮的时间步是否一致；若天文潮更大，则将 `tide2d` 的 `DTDP` 从 `2` 降到 `1`，再单独复跑一次。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建复跑目录：
+    - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1)
+  - 新增/修改：
+    - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1/fort.15)
+    - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1/submit_node91_64.slurm)
+- 已完成验证：
+  - 已核对 `fort.15`：
+    - 原 `v38 tide2d`：`DTDP = 2`
+    - 原 `v38 storm`：`DTDP = 1`
+    - 说明这两个 case 的时间步本来就不一致
+  - 新复跑目录中：
+    - `DTDP` 已改为 `1`
+    - `RNDY` 仍为 `2`
+    - `NWS` 仍为 `0`
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - `JobID 387`
+    - `node91`
+    - `64` 核
+  - 截至本次检查：
+    - `squeue -j 387`：已退出队列
+    - `sacct -j 387 -X`：`FAILED`
+    - `Elapsed = 00:02:50`
+    - `ExitCode = 1:0`
+    - 最终在 `TIME STEP = 138164`
+    - `TIME = 0.13816400E+06 s`
+    - 触发 `** ERROR: Elevation.gt.ErrorElev **`
+    - 失败前 `ELMAX = 1.0014E+003` at node `101137`
+    - 同时 `SPEEDMAX = 3.6362E+002` at node `99872`
+    - 与原 `384` 对比：
+      - 原 `DTDP=2` 在 `TIME STEP = 69066`、`TIME = 0.13813200E+06 s` 失败
+      - 新 `DTDP=1` 在 `TIME STEP = 138164`、`TIME = 0.13816400E+06 s` 失败
+      - 两者炸解物理时间几乎一致，只是步数约翻倍
+- 当前判断：
+  - 这次复跑已经验证：
+    - `v38 tide2d` 原先的时间步确实比 `storm` 大
+    - 把 `DTDP` 降到 `1` 是合理试验，但结果显示这不是主因
+  - `DTDP=1` 没有解决 `v38 tide2d` 的炸解问题：
+    - 它只是把失败步数从约 `69066` 推到约 `138164`
+    - 但失败物理时间几乎不变，仍在约 `1.381e5 s`
+  - 致命位置也没有本质变化：
+    - `node 99872` 仍是南侧开边界节点
+    - `node 101137` 仍是附近内部深水节点
+  - 该复跑仍带着与原 `v38` 相同的边界风险：
+    - `land boundary 29 is only one node long in subdomain 25`
+    - `read14FindDims: Number of land boundary nodes was set to 345 but 344 were found`
+- 未解决问题 / 风险：
+  - 当前证据表明主因更可能仍在南侧开边界附近的边界定义、局地几何或响应，而不是单纯时间步过大
+  - 边界相关风险仍然保留，因此继续只调 `DTDP` 的收益已经很有限
+- 建议下一步：
+  1. 若继续在 `v38` 上试验，应优先改网格/边界，而不是继续单独缩时间步。
+  2. 重点仍放在：
+     - 南侧开边界节点 `99872`
+     - 附近内部节点 `101137`
+     - `land boundary 29` / `subdomain 25`
+     - `read14FindDims` 的 land-boundary node mismatch
+  3. 复跑目录 `westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm_dt1` 可以覆盖复用，不必保留为“稳定成功”样例。
+
+## 2026-04-18 v38_point_bounds_lat1554_native_auto_clean 天文潮与风暴潮试跑
+
+- 本次目标：
+  - 对 `data/test_mesh/v38_point_bounds_lat1554_native_auto_clean` 同时发起 ADCIRC `tide2d` 与 `saola_hkpeak_2p5d` Slurm 试跑，判断这个 `native_auto_clean` 版本是否比 `v35` 更稳定。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成网格检查目录：
+    - [`data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/mesh_check)
+  - 新建运行目录：
+    - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm)
+    - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm)
+  - 新增运行文件：
+    - tide:
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.13)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.14)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/fort.15)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v38_point_bounds_lat1554_native_auto_clean_tide2d_20260418_slurm/submit_node91_64.slurm)
+    - storm:
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.13)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.14)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/fort.15)
+      - [`westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v38_point_bounds_lat1554_native_auto_clean_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm)
+- 已完成验证：
+  - 对 `v38` 网格执行了：
+    - `python scripts/check_fort14_mesh.py --fort14 data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/adcirc_inputs/fort.14 --output-dir data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/mesh_check`
+  - 网格结构检查结果：
+    - [`data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v38_point_bounds_lat1554_native_auto_clean/mesh_check/summary.md)
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Duplicate consecutive boundary nodes = 0`
+    - `Repeated boundary nodes = 83`
+    - `Extreme depth-jump edges = 278`
+  - 几何统计：
+    - `nodes = 135529`
+    - `elems = 249627`
+    - `depth = 1.0 ~ 9042.215820 m`
+    - `edge length = 0.408778 ~ 86.070057 km`
+    - `triangle area = 0.308554 ~ 2390.039573 km^2`
+  - 开边界 spacing 统计：
+    - boundary 1: `min = 1.497 km`, `mean = 11.555 km`, `max = 29.244 km`
+    - boundary 2: `min = 3.372 km`, `mean = 41.317 km`, `max = 86.070 km`
+    - boundary 3: `min = 1.435 km`, `mean = 27.213 km`, `max = 65.647 km`
+    - overall mean ≈ `32.634 km`
+  - 已成功生成：
+    - tide/storm 共用的 `HAMTIDE` 边界表，`1721` 行
+    - 新的 tide `fort.15`
+    - 新的 storm `fort.15`
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - tide: `JobID 384`
+    - storm: `JobID 385`
+  - 截至最新检查：
+    - `384`:
+      - `sacct -j 384 -X`：`FAILED`
+      - `Elapsed = 00:01:34`
+      - `ExitCode = 1:0`
+      - 最终在 `TIME STEP = 69066`
+      - `TIME = 0.13813200E+06 s`
+      - 触发 `** ERROR: Elevation.gt.ErrorElev **`
+      - 失败前 `ELMAX = 1.0035E+003` at node `101137`
+      - 同时 `SPEEDMAX = 3.6444E+002` at node `99872`
+    - `385`:
+      - `sacct -j 385 -X`：`COMPLETED`
+      - `Elapsed = 00:05:37`
+      - `ExitCode = 0:0`
+      - 完成到 `TIME STEP = 216000`
+      - `100.00% COMPLETE`
+      - 虽然末期出现连续 `WarnElev`，但最终完整跑完
+- 当前判断：
+  - `v38_point_bounds_lat1554_native_auto_clean` 的整体表现目前是这几版里最好的一个：
+    - 开边界整体比 `v35` 更粗，平均 spacing 已到约 `32.6 km`
+    - `storm` 已完整跑完
+  - 但 `tide2d` 仍然炸解，而且致命区仍与南侧开边界有关：
+    - node `99872`：`(123.632136, 15.540022)`，depth `4173.23 m`，开边界节点
+    - node `101137`：`(123.996850, 16.180662)`，depth `3909.22 m`，内部节点
+  - `385` 虽然完成，但在末期也出现持续 `WarnElev`：
+    - 代表节点 `85249`：`(120.260558, 27.113788)`，depth `46.84 m`，陆边界节点
+  - 但它仍保留一个与分区相关的 land-boundary 风险：
+    - `ERROR: The land boundary number 29 is only one node long in subdomain 25.`
+    - 随后 `adcprep` 自动执行：
+      - `INFO: Eliminating hanging boundary node from this subdomain.`
+    - `padcirc` 仍继续运行
+  - 同时在 `padcirc.log` 中仍有：
+    - `WARNING: read14FindDims: Number of land boundary nodes was set to 345 but 344 were found.`
+- 未解决问题 / 风险：
+  - `384` 已经炸解，说明 `v38` 也没有完全解决 tide2d 的不稳定性
+  - `385` 虽然完成，但末期 `WarnElev` 说明它也不是完全“无风险”
+  - `land boundary 29` 与 `subdomain 25` 的挂点式边界问题仍然值得继续盯
+  - `read14FindDims` 的 land-boundary node mismatch 也仍是明确风险点
+- 建议下一步：
+  1. 现在已经可以把 `v38` 作为一个重要对照：
+     - `storm` 能跑完
+     - `tide2d` 仍会炸
+  2. 对 `384` 的后续排查优先级：
+     - 南侧开边界节点 `99872`
+     - 附近内部节点 `101137`
+     - `land boundary 29` / `subdomain 25`
+     - `read14FindDims` 的节点数不一致
+  3. 若要继续改网格，优先方向仍然是：
+     - 保持 `v38` 这种较粗的开边界 spacing
+     - 继续减少南侧开边界附近的不稳定响应
+  4. 若要继续和旧版本比较，`v38` 目前是最值得保留的候选基线。
+
+## 2026-04-18 v35_point_bounds_lat1554_rightgapfill 天文潮与风暴潮试跑
+
+- 本次目标：
+  - 对 `data/test_mesh/v35_point_bounds_lat1554_rightgapfill` 同时发起 ADCIRC `tide2d` 与 `saola_hkpeak_2p5d` Slurm 试跑，判断这个 `right-gap fill` 版本是否比 `v33` 更稳定。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成网格检查目录：
+    - [`data/test_mesh/v35_point_bounds_lat1554_rightgapfill/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v35_point_bounds_lat1554_rightgapfill/mesh_check)
+  - 新建运行目录：
+    - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm)
+    - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm)
+  - 新增运行文件：
+    - tide:
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.13)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.14)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/fort.15)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_tide2d_20260418_slurm/submit_node91_64.slurm)
+    - storm:
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.13)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.14)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/fort.15)
+      - [`westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm)
+- 已完成验证：
+  - 对 `v35` 网格执行了：
+    - `python scripts/check_fort14_mesh.py --fort14 data/test_mesh/v35_point_bounds_lat1554_rightgapfill/adcirc_inputs/fort.14 --output-dir data/test_mesh/v35_point_bounds_lat1554_rightgapfill/mesh_check`
+  - 网格结构检查结果：
+    - [`data/test_mesh/v35_point_bounds_lat1554_rightgapfill/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v35_point_bounds_lat1554_rightgapfill/mesh_check/summary.md)
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Duplicate consecutive boundary nodes = 0`
+    - `Repeated boundary nodes = 83`
+    - `Extreme depth-jump edges = 244`
+  - 几何统计：
+    - `nodes = 170694`
+    - `elems = 314974`
+    - `depth = 1.0 ~ 9109.391602 m`
+    - `edge length = 0.316232 ~ 103.745400 km`
+    - `triangle area = 0.240006 ~ 2586.090614 km^2`
+  - 已成功生成：
+    - tide/storm 共用的 `HAMTIDE` 边界表，`2065` 行
+    - 新的 tide `fort.15`
+    - 新的 storm `fort.15`
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - tide: `JobID 380`
+    - storm: `JobID 381`
+  - 截至最新检查：
+    - `380`:
+      - `sacct -j 380 -X`：`FAILED`
+      - `Elapsed = 00:01:31`
+      - `ExitCode = 1:0`
+      - 最终在 `TIME STEP = 53766`
+      - `TIME = 0.10753200E+06 s`
+      - 触发 `** ERROR: Elevation.gt.ErrorElev **`
+      - 失败前 `ELMAX = 1.0031E+003` at node `112940`
+      - 同时 `SPEEDMAX = 1.9043E+002` at node `118891`
+    - `381`:
+      - `squeue -j 381`：仍在 `RUNNING`
+      - 最近检查已推进到约 `TIME STEP = 100500`
+      - 约 `46.53% COMPLETE`
+      - 当前尚未看到 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - `v35_point_bounds_lat1554_rightgapfill` 的结构比 `v33` 还更干净，至少在启动阶段没有出现 `v33` 那种明显的子域 land-boundary hanging-node 错误。
+  - 但 `380` 的 `tide2d` 已经在较早阶段出现连续 `WarnElev`：
+    - node `111819`：`(120.254252, 27.108777)`，depth `62.95 m`，陆边界节点
+    - node `112508`：`(120.258872, 27.095776)`，depth `33.71 m`，陆边界节点
+    - 这两个节点位于相邻三角形里，说明当前的早期风险更像是局部陆边界附近的问题
+  - `380` 最终还是炸解了，但致命点已经转移到更南侧、接近南边界：
+    - node `112940`：`(121.595784, 15.642882)`，depth `1.0 m`，陆边界节点
+    - node `118891`：`(121.765322, 15.540002)`，depth `2846.84 m`，开边界节点
+    - 说明 `v35` 的最终不稳定区仍与南侧开边界附近的响应有关
+  - 当前可以给出的判断是：
+    - `storm` 到目前为止明显比 `tide2d` 稳定
+    - `v35` 仍未摆脱南边界相关的炸解问题
+  - 当前已见到的边界读入警告：
+    - `WARNING: read14FindDims: Number of land boundary nodes was set to 215 but 214 were found.`
+    - 该告警出现在 `380/381` 两个 case，但目前尚未阻止运行
+- 未解决问题 / 风险：
+  - `380` 已经炸解，说明 `v35` 仍然不是无条件稳定
+  - `381` 目前仍在跑，但还不能说明整个风暴潮 case 会稳定跑完
+  - `read14FindDims` 的 land-boundary node mismatch 仍是一个明确风险点
+- 建议下一步：
+  1. 继续观察：
+     - `squeue -j 381`
+     - `sacct -j 380,381 -X`
+     - `tail -f westpac_v35_point_bounds_lat1554_rightgapfill_saola_hkpeak_2p5d_20260418_slurm/padcirc.log`
+  2. 对 `380` 的后续排查优先级：
+     - 早期 `WarnElev` 的 node `111819 / 112508`
+     - 最终炸解区的 node `112940 / 118891`
+     - `read14FindDims` 的节点数不一致来源
+  3. 若 `381` 能继续稳定推进更长时间，再和 `v33`/`v31` 做正式对比。
+
+## 2026-04-18 v33_point_bounds_lat1543 天文潮与风暴潮试跑
+
+- 本次目标：
+  - 对 `data/test_mesh/v33_point_bounds_lat1543` 同时发起 ADCIRC `tide2d` 与 `saola_hkpeak_2p5d` Slurm 试跑，验证这个新边界版本的网格是否比 `v31` 更稳定。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成网格检查目录：
+    - [`data/test_mesh/v33_point_bounds_lat1543/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v33_point_bounds_lat1543/mesh_check)
+  - 新建运行目录：
+    - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm)
+    - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm)
+  - 新增运行文件：
+    - tide:
+      - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.13)
+      - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.14)
+      - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/fort.15)
+      - [`westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v33_point_bounds_lat1543_tide2d_20260418_slurm/submit_node91_64.slurm)
+    - storm:
+      - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.13)
+      - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.14)
+      - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/hamtide_boundary.csv)
+      - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/fort.15)
+      - [`westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm)
+- 已完成验证：
+  - 对 `v33` 网格执行了：
+    - `python scripts/check_fort14_mesh.py --fort14 data/test_mesh/v33_point_bounds_lat1543/adcirc_inputs/fort.14 --output-dir data/test_mesh/v33_point_bounds_lat1543/mesh_check`
+  - 网格结构检查结果：
+    - [`data/test_mesh/v33_point_bounds_lat1543/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v33_point_bounds_lat1543/mesh_check/summary.md)
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Duplicate consecutive boundary nodes = 0`
+    - `Repeated boundary nodes = 87`
+    - `Extreme depth-jump edges = 296`
+  - 几何统计：
+    - `nodes = 171505`
+    - `elems = 316615`
+    - `depth = 1.0 ~ 9065.309570 m`
+    - `edge length = 0.771063 ~ 116.163340 km`
+    - `triangle area = 0.299259 ~ 2902.462958 km^2`
+  - 已成功生成：
+    - tide/storm 共用的 `HAMTIDE` 边界表，`2153` 行
+    - 新的 tide `fort.15`
+    - 新的 storm `fort.15`
+  - 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 已实际提交：
+    - tide: `JobID 376`
+    - storm: `JobID 377`
+  - 截至最新检查：
+    - `376`:
+      - `sacct -j 376 -X`：`FAILED`
+      - `Elapsed = 00:01:34`
+      - `ExitCode = 1:0`
+      - 最终在 `TIME STEP = 55196`
+      - `TIME = 0.11039200E+06 s`
+      - 触发 `** ERROR: Elevation.gt.ErrorElev **`
+      - 失败前 `ELMAX = 1.0130E+003` at node `123747`
+      - 同时 `SPEEDMAX = 5.1054E+002` at node `123129`
+    - `377`:
+      - `squeue -j 377`：仍在 `RUNNING`
+      - 最近检查已推进到约 `TIME STEP = 72900`
+      - 约 `33.75% COMPLETE`
+      - 当前尚未看到 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - `v33_point_bounds_lat1543` 的启动质量目前仍明显好于 `v31_point_bounds`：
+    - 两条线都通过了 `adcprep` 并顺利进入 timestepping
+    - `storm` 到当前为止仍未出现 `WarnElev` / `ErrorElev`
+  - 但 `tide2d` 最终还是炸解了，而且崩溃区靠近南侧开边界：
+    - node `123129`：`(122.364409, 15.430005)`，depth `2529.62 m`，开边界节点
+    - node `123747`：`(122.529994, 15.500536)`，depth `4265.93 m`，内部节点
+    - 说明这次 `tide2d` 的主问题更像是南边界附近的动力响应，而不是最初启动阶段就坏掉
+  - 但两个作业都带有同一个边界分区告警：
+    - `ERROR: The land boundary number 77 is only one node long in subdomain 49.`
+    - 随后 `adcprep` 自动执行：
+      - `INFO: Eliminating hanging boundary node from this subdomain.`
+    - `padcirc` 仍继续运行
+  - 同时在 `padcirc.log` 里还有：
+    - `WARNING: read14FindDims: Number of land boundary nodes was set to 346 but 345 were found.`
+  - 这说明 `v33` 虽然总体结构比 `v31` 干净，但局部 land boundary 分区仍存在一个挂点式边界节点风险，后续如果出现炸解，要优先回看这条 boundary。
+- 未解决问题 / 风险：
+  - `376` 已经炸解，说明 `v33` 也不是无条件稳定
+  - `377` 目前仍在跑，但还不能说明整个风暴潮 case 会稳定跑完
+  - boundary 77 的单节点子域问题虽然没阻止运行，但仍是一个明确风险信号
+- 建议下一步：
+  1. 继续观察：
+     - `squeue -j 377`
+     - `sacct -j 376,377 -X`
+     - `tail -f westpac_v33_point_bounds_lat1543_saola_hkpeak_2p5d_20260418_slurm/padcirc.log`
+  2. 若后续炸解，第一优先排查：
+     - `land boundary 77`
+     - subdomain `49`
+     - `read14FindDims` 的 land-boundary node mismatch
+  3. 对 `376` 的后续排查优先级：
+     - 南侧开边界附近的 node `123129`
+     - 内部高值节点 `123747`
+     - 这一带与 `lat_min = 15.43` 开边界的关系
+
+## 2026-04-18 v31_point_bounds tide2d Slurm 试跑已失败
+
+- 本次目标：
+  - 对 `data/test_mesh/v31_point_bounds` 在完成网格结构检查后，继续发起最小 ADCIRC `tide2d` 试跑，验证边界修复后的网格能否正常进入时步推进。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm)
+  - 新增运行文件：
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/fort.13)
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/fort.14)
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/hamtide_boundary.csv)
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/fort.15)
+    - [`westpac_v31_point_bounds_tide2d_20260418_slurm/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/submit_node91_64.slurm)
+    - 运行日志：
+      - [`westpac_v31_point_bounds_tide2d_20260418_slurm/extract_hamtide_boundary.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/extract_hamtide_boundary.log)
+      - [`westpac_v31_point_bounds_tide2d_20260418_slurm/build_tidal_fort15.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/build_tidal_fort15.log)
+- 已完成验证：
+  - 已基于 `v31` 的 `fort.14` 成功生成潮汐边界：
+    - `hamtide_boundary.csv` 共 `2825` 行
+    - 对应 `353` 个开边界节点 × `8` 个分潮 + 表头
+  - 已基于 `westpac_v27_baseline_auto2_tide2d_20260418/fort.15` 成功生成新的 `fort.15`
+  - 已通过：
+    - `bash -n westpac_v31_point_bounds_tide2d_20260418_slurm/run_adcirc.sh`
+    - `bash -n westpac_v31_point_bounds_tide2d_20260418_slurm/submit_node91_64.slurm`
+    - `sbatch --test-only submit_node91_64.slurm`
+  - 已实际提交：
+    - `JobID 373`
+    - `node91`
+    - `64` 核
+  - 实时状态核对：
+    - `adcprep` 已完成并进入 `padcirc`
+    - `sacct -j 373 -X` 最终状态：`FAILED`
+    - `Elapsed = 00:01:55`
+    - `ExitCode = 1:0`
+  - 运行初期表现：
+    - 已平稳推进过最初几千步，没有在启动阶段直接报输入格式或边界链错误
+    - 在较早阶段已出现连续 `WarnElev`
+    - 最终在 `TIME STEP = 40881`
+    - `TIME = 0.81762000E+05 s`
+    - 触发 `** ERROR: Elevation.gt.ErrorElev **`
+- 当前判断：
+  - `v31_point_bounds` 至少已经越过了 `v30` 那种“边界定义不闭合”的最初级问题，因为作业成功完成 `adcprep` 并进入稳定时步推进。
+  - 但它并不稳定：
+    - 早期告警区在 `120.09E ~ 120.10E, 16.10N ~ 16.13N`
+    - 最终致命崩溃点则转移到更南侧，接近南边界附近
+  - 早期连续 `WarnElev` 代表节点：
+    - node `158420`：`(120.103229, 16.103856)`，depth `27.97 m`，内部节点
+    - node `160721`：`(120.098392, 16.113879)`，depth `153.66 m`，内部节点
+    - node `160722`：`(120.093588, 16.125279)`，depth `41.30 m`，陆边界节点
+  - 最终致命崩溃相关节点：
+    - node `239208`：`(119.730891, 5.130187)`，depth `468.29 m`，内部节点，`ELMAX = 1.0059E+003`
+    - node `236667`：`(119.657379, 5.000001)`，depth `338.12 m`，开边界节点，`SPEEDMAX = 4.0259E+002`
+    - node `249418`：`(119.861173, 5.674937)`，depth `439.98 m`，内部节点，崩溃前持续伴随高值 `WarnElev`
+- 未解决问题 / 风险：
+  - 这说明 `v31` 的边界链虽然修好了，但动力不稳定问题仍然存在
+  - 最终炸解区已贴近南侧开边界，后续要优先检查该段开边界潮汐强迫、边界节点排序和南缘附近的局部网格/地形变化
+- 建议下一步：
+  1. 继续观察：
+     - [`westpac_v31_point_bounds_tide2d_20260418_slurm/slurm-373.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/slurm-373.out)
+     - [`westpac_v31_point_bounds_tide2d_20260418_slurm/padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v31_point_bounds_tide2d_20260418_slurm/padcirc.log)
+  2. 下一步排查优先级：
+     - 先检查 `239208 / 236667 / 249418` 一带与南侧开边界的关系
+     - 再回头看较早出现 `WarnElev` 的 `158420 / 160721 / 160722` 一带
+  3. 在没有解释清楚南侧开边界附近的炸解原因前，不建议直接把 `v31` 升级到风暴潮 case。
+
+## 2026-04-18 v30_point_bounds / v31_point_bounds 网格测试
+
+- 本次目标：
+  - 对 `data/test_mesh/v30_point_bounds` 和 `data/test_mesh/v31_point_bounds` 的现成 `fort.14` 做网格级检查，判断哪一个可以继续进入 ADCIRC 测试。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成检查结果目录：
+    - [`data/test_mesh/v30_point_bounds/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v30_point_bounds/mesh_check)
+    - [`data/test_mesh/v31_point_bounds/mesh_check`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v31_point_bounds/mesh_check)
+- 已完成验证：
+  - 对两个网格都执行了：
+    - `python scripts/check_fort14_mesh.py --fort14 ... --output-dir ...`
+  - `v30` 检查结果：
+    - [`data/test_mesh/v30_point_bounds/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v30_point_bounds/mesh_check/summary.md)
+    - `Boundary edges not on exterior = 13308`
+    - `Exterior edges not covered by any boundary chain = 13309`
+    - `Duplicate consecutive boundary nodes = 1`
+    - 说明边界链和单元外边界对不上，不能视为干净的 ADCIRC 边界定义
+  - `v31` 检查结果：
+    - [`data/test_mesh/v31_point_bounds/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v31_point_bounds/mesh_check/summary.md)
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Duplicate consecutive boundary nodes = 0`
+    - 说明 `v31` 的边界拓扑已经闭合且与单元外边界一致
+  - 两者共同几何统计：
+    - `nodes = 276327`
+    - `elems = 511987`
+    - `depth = 1.0 ~ 9630.761719 m`
+    - `edge length = 0.370805 ~ 113.683662 km`
+    - `triangle area = 0.212608 ~ 2703.327992 km^2`
+    - `Extreme depth-jump edges = 1194`
+    - `Extreme adjacent area-ratio edges = 0`
+  - 两个 `fort.14` 文件不是字节级完全相同，但从节点数、单元数和几何统计看，主体网格一致，差别主要在边界段重建。
+- 当前判断：
+  - `v30_point_bounds` 当前不建议直接做 ADCIRC 测试，主要问题不是单元质量，而是边界链定义错误。
+  - `v31_point_bounds` 已经通过这一步的结构检查，可以作为后续 ADCIRC 测试候选。
+  - 但 `v31` 仍保留 `1194` 条较强地形跳变边，说明即便边界修好了，也不能自动推断其动力上一定稳定。
+- 未解决问题 / 风险：
+  - `v31` 仍有 `153` 个重复边界节点记录，虽然没有形成“边界不在外边界上”的错误，但后续若出现稳定性问题，仍值得继续盯这些位置。
+  - `v30` 和 `v31` 都有相同数量的深度突变边，后续若 ADCIRC 炸解，仍需把 bathymetry jump 纳入排查。
+- 建议下一步：
+  1. 如果要继续跑 ADCIRC，优先使用 `data/test_mesh/v31_point_bounds/adcirc_inputs/fort.14`。
+  2. `v30` 若要继续用，先重做边界段，而不是直接调时间步或加核数。
+  3. 若后续准备正式试跑 `v31`，先结合深度跳变 CSV 定位高风险边，再决定是否做局部平滑或边界附近人工检查。
+
+## 2026-04-18 shore2km 128 核 Slurm 复跑已启动
+
+- 本次目标：
+  - 在 `64` 核作业 `366/367` 已失败后，继续测试 `shore2km` 在更高并行度下的表现，先试 `128` 核。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v27_shore2km_iter100_tide2d_20260418_slurm128`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418_slurm128)
+    - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm128`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm128)
+  - 新增提交脚本：
+    - [`westpac_v27_shore2km_iter100_tide2d_20260418_slurm128/submit_node91_128.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418_slurm128/submit_node91_128.slurm)
+    - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm128/submit_node92_128.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm128/submit_node92_128.slurm)
+- 已完成验证：
+  - 两个 `128` 核提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 实际提交成功：
+    - tide2d 128c: `JobID 370`
+    - storm 128c: `JobID 371`
+  - `squeue -j 370,371` 已确认：
+    - `370` `RUNNING` on `node91`
+    - `371` `RUNNING` on `node92`
+  - `sacct -j 370,371 -X` 已确认：
+    - 两个作业当前 `AllocCPUS = 128`
+  - 两个 `128` 核作业都已经完成 `adcprep` 并进入 `padcirc` timestepping
+  - 截至本次检查：
+    - tide2d 128c:
+      - `padcirc.log` 已到 `TIME STEP = 7500`
+      - `8.68% COMPLETE`
+      - 尚未发现 `WarnElev` / `ErrorElev`
+    - storm 128c:
+      - `padcirc.log` 已到 `TIME STEP = 7200`
+      - `3.33% COMPLETE`
+      - 尚未发现 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - `128` 核复跑中：
+    - tide2d `Job 370` 已失败
+    - storm `Job 371` 仍在运行
+  - 对 tide2d 而言，提核到 `128` 并没有改变 blowup 的物理时刻，说明并行核数不是这个 case 的主因。
+- 追加状态更新：
+  - `sacct -j 370,371 -X` 已确认：
+    - `370  adcirc_shore2km_tide128  FAILED`
+    - `371  adcirc_shore2km_saola128 RUNNING`
+  - `370` 的实际崩溃点：
+    - `TIME STEP = 25705`
+    - `TIME = 0.51410000E+05 s`
+    - `ELMAX = 1.0141E+003`
+    - node `7616`
+    - `** ERROR: Elevation.gt.ErrorElev **`
+    - 与之前 `64` 核的 tide2d case 在同一时间步 `25705` 崩溃
+  - `371` 当前仍在推进：
+    - 最近检查已到 `TIME STEP = 79200`
+    - `36.67% COMPLETE`
+    - 尚未发现 `WarnElev` / `ErrorElev`
+- 建议下一步：
+  1. 优先关注：
+     - `squeue -j 371`
+     - `sacct -j 370,371 -X`
+     - `tail -f westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm128/slurm-371.out`
+  2. 目前已经可以对 tide2d 下结论：
+     - 仅靠把核数从 `64` 提到 `128` 不能解决 blowup
+  3. 继续观察 `371` 是否也在接近旧 case 的物理时刻再次炸解。
+
+## 2026-04-18 shore2km 测试已切换为 Slurm 提交
+
+- 本次目标：
+  - 将 `shore2km_iter100` 的天文潮和风暴潮测试从本地 `mpirun` 改为 Slurm 提交，便于通过 `squeue` / `sacct` 追踪作业。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建 Slurm 复跑目录：
+    - [`westpac_v27_shore2km_iter100_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418_slurm)
+    - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm)
+  - 新增提交脚本：
+    - [`westpac_v27_shore2km_iter100_tide2d_20260418_slurm/submit_node91_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418_slurm/submit_node91_64.slurm)
+    - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm/submit_node92_64.slurm)
+- 已完成验证：
+  - 已确认 Slurm 工具可用：
+    - `sbatch`
+    - `squeue`
+    - `sacct`
+  - 已确认 `pilot` 分区可用，`node91` 与 `node92` 当时均为 `idle`
+  - 本地 `mpirun` 的旧 run 结果：
+    - 旧 tide2d 目录：
+      - [`westpac_v27_shore2km_iter100_tide2d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418)
+      - 已在 `TIME STEP = 25705` 触发 `Elevation.gt.ErrorElev`
+    - 旧 storm 目录：
+      - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418)
+      - 已在 `TIME STEP = 85144` 触发 `Elevation.gt.ErrorElev`
+  - Slurm 提交脚本已通过：
+    - `bash -n`
+    - `sbatch --test-only`
+  - 实际提交成功：
+    - tide2d: `JobID 366`
+    - storm: `JobID 367`
+  - `squeue -j 366,367` 已确认：
+    - `366` `RUNNING` on `node91`
+    - `367` `RUNNING` on `node92`
+  - `sacct -j 366,367 -X` 已确认：
+    - 两个作业当前 `AllocCPUS = 64`
+  - 两个 Slurm 作业都已经完成 `adcprep` 并进入 timestepping：
+    - tide2d:
+      - `slurm-366.out` 与 `padcirc.log` 已到 `TIME STEP = 4200`
+      - 目录：[`westpac_v27_shore2km_iter100_tide2d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418_slurm)
+    - storm:
+      - `slurm-367.out` 与 `padcirc.log` 已到 `TIME STEP = 3600`
+      - 目录：[`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm)
+- 当前判断：
+  - 现在应该以后续 Slurm 复跑为主，不再看本地 `mpirun` 那两个旧目录里的运行状态。
+  - 你要看作业时，优先用：
+    - `squeue -j 366,367`
+    - `sacct -j 366,367 -X`
+    - `tail -f westpac_v27_shore2km_iter100_tide2d_20260418_slurm/slurm-366.out`
+    - `tail -f westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418_slurm/slurm-367.out`
+- 建议下一步：
+  1. 继续观察 `366` 和 `367` 是否再次出现 `WarnElev` / `ErrorElev`
+  2. 若 Slurm 复跑与本地 `mpirun` 在相近时间步再次炸解，可认为问题来自网格/物理设置，而不是启动方式
+  3. 若 Slurm 复跑表现不同，再回头检查本地运行环境与 CPU 绑定差异
+
+## 2026-04-18 shore2km_iter100 天文潮 / 风暴潮测试已启动
+
+- 本次目标：
+  - 基于 [`data/test_mesh/shore2km_iter100_20260418_rerun`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun) 的 `fort.14`，继续天文潮和风暴潮 ADCIRC 测试，不再继续 `v28_point_bounds`。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新建运行目录：
+    - [`westpac_v27_shore2km_iter100_tide2d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418)
+    - [`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418)
+- 已完成验证：
+  - 已用 `shore2km_iter100_20260418_rerun/fort.14` 搭建两个新 case。
+  - tide2d case 输入已生成：
+    - `fort.13`、`fort.14`、`fort.15`、`hamtide_boundary.csv`
+    - `bash -n run_adcirc.sh` 通过
+  - storm case 输入已生成：
+    - `fort.13`、`fort.14`、`fort.15`、`fort.22`、`fort.22.raw_besttrack`、`NWS_19_fort.22`、`hamtide_boundary.csv`
+    - `bash -n run_adcirc.sh` 通过
+  - 两个 case 均已完成：
+    - `adcprep step1`
+    - `adcprep step2`
+    - 已生成 `partmesh.txt`、`fort.16`、`PE0000...PE0063`
+  - 按 `ps` 已确认两个 case 都在实际运行 `mpirun -np 64 ... padcirc`
+  - 截至 `2026-04-18 17:33:40 +08`：
+    - tide2d:
+      - 目录：[`westpac_v27_shore2km_iter100_tide2d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_tide2d_20260418)
+      - `padcirc.log` 已推进到：
+        - `TIME STEP = 21300`
+        - `24.65% COMPLETE`
+        - `ELMAX = 4.0695E-001`
+        - `SPEEDMAX = 4.6056E-001`
+      - 尚未发现 `WarnElev` / `ErrorElev`
+    - Saola 2.5d storm:
+      - 目录：[`westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_iter100_saola_hkpeak_2p5d_20260418)
+      - `padcirc.log` 已推进到：
+        - `TIME STEP = 16500`
+        - `7.64% COMPLETE`
+        - `ELMAX = -1.8190E-001`
+        - `SPEEDMAX = 6.9740E-002`
+      - 尚未发现 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - `shore2km_iter100` 的天文潮和风暴潮测试都已经成功起跑，当前处于正常 timestepping 阶段。
+  - 从目前日志看，还没有出现早期炸解信号。
+- 未解决问题 / 风险：
+  - `shore2km` 网格本身此前已确认仍存在较多 `closed_*` 闭合边界与较多 `extreme depth-jump edges`，后期是否会触发 blowup 仍需继续观察。
+  - `data/test_mesh/shore1km_iter100_20260418_rerun` 的网格生成进程仍在后台运行，与本次 ADCIRC 测试并行存在。
+- 建议下一步：
+  1. 继续盯这两个 `padcirc.log`，优先关注：
+     - `WarnElev`
+     - `ErrorElev`
+     - `ELMAX` / `SPEEDMAX` 是否突然跳增
+  2. 若天文潮 case 完成且无 blowup，可把它作为 `shore2km` 可跑通的第一道验证。
+  3. 若 storm case 后续炸解，再回头对照此前 `shore2km` 的 depth-jump / 闭合边界问题定位触发区域。
+
+## 2026-04-18 shore2km_iter100_20260418_rerun 网格调试
+
+- 本次目标：
+  - 调试 [`data/test_mesh/shore2km_iter100_20260418_rerun`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun)，先确认网格生成是否真正完成，再检查其边界和 bathymetry 风险点。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - 新生成 / 新确认的产物：
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/fort.14)
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/interpolate_bathy.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/interpolate_bathy.log)
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/mesh_check_zero/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/mesh_check_zero/summary.md)
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/mesh_check/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/mesh_check/summary.md)
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/mesh_qc_zero.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/mesh_qc_zero.log)
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/mesh_qc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/mesh_qc.log)
+- 已完成验证：
+  - `generate.log` 已到达 `Boundary-manifold mesh: 177,264 points, 331,371 cells`
+  - `summary.json`、`mesh_clean.npz`、`fort.14.zero_bathy` 已落盘，说明 `shore2km` 网格生成主流程已完成
+  - `fort.14.zero_bathy` 的 QC 结果：
+    - Open boundaries = `3`，共 `440` 节点
+    - Land boundaries = `229`
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - `Repeated boundary nodes = 232`
+  - `summary.json` 显示该网格保留了大量闭合边界：
+    - `boundary_cycles = 226`
+    - `land_boundaries = 229`
+    - `closed_*` 中 `nodes <= 10` 的闭合边界有 `36` 个
+    - 其中 `4` 节点闭合边界有 `26` 个
+  - 已完成 bathymetry 插值：
+    - `fort.14` 深度范围 `-292.511 ~ 9981.937 m`
+    - Open boundary 深度范围 `50.000 ~ 9656.596 m`
+    - 被 `50 m` 最小开边界深度钳制的开边界节点数 `33`
+  - `fort.14` 的 QC 结果：
+    - `Extreme depth-jump edges = 1320`
+    - `Repeated boundary nodes = 232`
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+  - 已抽查最严重 depth-jump edge：
+    - 前几名都不是开边界，而是海内 `interior` 负深度节点与周围 `1800 ~ 3000 m` 深水直接相邻
+    - 例如：
+      - `(134.6635E, 8.3222N)` 节点深度 `-51.258 m`，与邻点 `2985.625 m` 相邻
+      - `(115.3829E, 7.9973N)` 节点深度 `-25.629 m`，与多条 `2400 ~ 2900 m` 深水边相邻
+  - 已统计 `fort.14` 节点湿干分布：
+    - `interior_dry = 414`
+    - `land_dry = 344`
+    - `open_dry = 0`
+  - 与 [`data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/fort.14) 粗对比：
+    - `shore2km` 的 `Extreme depth-jump edges = 1320`
+    - `port_refine_matlab` 的 `Extreme depth-jump edges = 1391`
+    - `shore2km` 不是明显更差，但同样存在大量小闭合边界和 interior dry nodes
+- 当前判断：
+  - `shore2km_iter100_20260418_rerun` 的主要问题不是开边界链断裂；边界拓扑本身是通的。
+  - 更可疑的风险点是：
+    - 大量 `closed_*` 小闭合边界仍保留在网格中
+    - bathy 插值后存在 `414` 个海内 `interior dry` 节点
+    - 这些 dry 节点与深水直接相邻，形成 `1320` 条 extreme depth-jump edges
+  - 这类问题更像“小岛/伪岛/浅滩在当前分辨率下没有被干净处理”，而不是单纯开边界设置错误。
+- 补充说明：
+  - 旧的 `shore2km` 生成命令残留了两个 wrapper 进程；其中 `tee` 已清掉，`bash` 目前是 zombie，等父进程回收即可，不再实际占用计算资源。
+  - 按用户最新要求，`v28_point_bounds` 暂停，不继续启动 ADCIRC。
+- 建议下一步：
+  1. 对 `shore2km` 应用已写好的小闭合边界填补 / 删除规则，先做一个实验版网格。
+  2. 对实验版重新做 `interpolate_bathy` 和 `check_fort14_mesh.py`，重点比较：
+     - `closed_*` 数量
+     - `interior_dry` 数量
+     - `Extreme depth-jump edges` 数量
+  3. 若这三项明显下降，再决定是否拿它做 tide2d blowup check。
+
+## 2026-04-18 GitHub MCP 当前已可用
+
+- 本次目标：
+  - 确认当前会话中的 GitHub MCP 是否已经配置完成并可实际调用。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 已完成验证：
+  - `codex mcp list`
+    - 当前 `github` MCP 处于 `enabled` 状态
+    - `Url = https://api.githubcopilot.com/mcp`
+    - `Bearer Token Env Var = GITHUB_PERSONAL_ACCESS_TOKEN`
+  - `codex mcp get github`
+    - 已确认 `transport = streamable_http`
+    - 已确认 `http_headers` 仍为：
+      - `X-MCP-Readonly`
+      - `X-MCP-Toolsets`
+  - 当前 shell 已注入 `GITHUB_PERSONAL_ACCESS_TOKEN`
+  - 在本会话中直接调用 GitHub MCP 工具：
+    - `mcp__github__.get_me`
+    - 返回成功，已确认当前认证账号为 `zhang-962464`
+- 当前判断：
+  - GitHub MCP 不仅完成了配置，而且在当前会话里已经能实际工作。
+  - 先前 handoff 中“PAT 无效”的结论已不再适用于当前会话；更可能是当时使用的是旧 token，或当时启动 Codex 的环境未正确注入最新 token。
+- 建议下一步：
+  1. 继续直接使用当前 GitHub MCP 做仓库、PR、issue 等只读操作。
+  2. 若后续再次失效，优先检查启动 Codex 的 shell 是否仍注入了最新的 `GITHUB_PERSONAL_ACCESS_TOKEN`。
+
+## 2026-04-18 GitHub MCP 已切换到官方远程配置，但当前 PAT 无效
+
+- 本次目标：
+  - 在用户重启 Codex 后重新验证 GitHub MCP，并继续把接入方案调整到可被当前 Codex 正确识别的配置。
+- 实际修改文件：
+  - [`/beegfs/home/zhangxianghao/.codex/config.toml`](/beegfs/home/zhangxianghao/.codex/config.toml)
+    - 将 `github` MCP 从本地 Docker `stdio` launcher 改为 GitHub 官方远程 MCP：
+      - `url = "https://api.githubcopilot.com/mcp"`
+      - `bearer_token_env_var = "GITHUB_PERSONAL_ACCESS_TOKEN"`
+      - `http_headers = { "X-MCP-Readonly" = "true", "X-MCP-Toolsets" = "default" }`
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 已完成验证：
+  - `codex mcp list`
+    - 当前 `github` 已被 Codex 识别为远程 MCP：
+      - `Url = https://api.githubcopilot.com/mcp`
+      - `Bearer Token Env Var = GITHUB_PERSONAL_ACCESS_TOKEN`
+  - `codex mcp get github`
+    - 已确认 `transport = streamable_http`
+    - 已确认 `http_headers` 被 Codex 正确读取：
+      - `X-MCP-Readonly`
+      - `X-MCP-Toolsets`
+  - `curl https://api.githubcopilot.com/.well-known/oauth-protected-resource/mcp`
+    - 返回 `200`
+    - 说明远程 GitHub MCP 资源元数据端点可达
+  - 用当前环境变量 `GITHUB_PERSONAL_ACCESS_TOKEN` 直接请求 GitHub 远程 MCP：
+    - `POST https://api.githubcopilot.com/mcp`
+    - 返回 `401`
+    - `www-authenticate: Bearer error="invalid_token", error_description="Token is not authorized"`
+  - 用同一 token 直接请求 GitHub REST API：
+    - `GET https://api.github.com/user`
+    - `GET https://api.github.com/user/repos?per_page=1&sort=updated`
+    - 两者都返回 `401 Bad credentials`
+  - 已做不泄露明文的 token 形态检查：
+    - 前缀形态为 `github_pat`
+    - 长度 `186`
+    - 未发现空白、引号、CR/LF 或非 ASCII 字符
+- 当前判断：
+  - 本轮阻塞点已经不在 Codex 配置，也不在 Docker。
+  - 当前会话里注入的 `GITHUB_PERSONAL_ACCESS_TOKEN` 虽然格式像 GitHub fine-grained PAT，但被 GitHub API 明确判定为无效或不可用，因此 GitHub MCP 无法完成初始化。
+  - 之前本地 Docker `stdio` 方案另外还存在兼容性问题：
+    - 容器启动后会输出 `GitHub MCP Server running on stdio`
+    - 且对 `Content-Length` framing 的手动初始化探测返回解析错误
+    - 因此当前对 Codex 更稳妥的路径仍是官方远程 HTTP MCP。
+- 未解决问题 / 风险：
+  - GitHub MCP 在当前会话中仍不可用，根因是当前 PAT 无效，而不是配置缺失。
+  - 旧的 launcher script [`/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh`](/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh) 仍保留在磁盘上，但当前 `config.toml` 已不再使用它。
+- 建议下一步：
+  1. 重新生成或重新确认一个可用的 GitHub PAT。
+  2. 在启动 Codex 的同一个 shell 里重新执行：
+     - `export GITHUB_PERSONAL_ACCESS_TOKEN=...`
+  3. 从该 shell 再次重启 Codex。
+  4. 重启后先验证：
+     - `curl -H "Authorization: Bearer $GITHUB_PERSONAL_ACCESS_TOKEN" https://api.github.com/user`
+     预期不再是 `401 Bad credentials`
+  5. 然后在 Codex 里再看 `github` MCP 是否成功加载。
+
+## 2026-04-18 GitHub MCP 已写入真实配置，待重启生效
+
+- 本次目标：
+  - 在用户已于本机 shell 设置 `GITHUB_PERSONAL_ACCESS_TOKEN` 后，把 GitHub MCP 的真实配置写入 Codex 配置文件，完成最后的本地接入准备。
+- 实际修改文件：
+  - [`/beegfs/home/zhangxianghao/.codex/config.toml`](/beegfs/home/zhangxianghao/.codex/config.toml)
+    - 追加：
+      - `[mcp_servers.github]`
+      - `[mcp_servers.github.env]`
+    - 当前配置使用：
+      - launcher script [`/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh`](/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh)
+      - `GITHUB_READ_ONLY = "1"`
+      - `GITHUB_TOOLSETS = "default"`
+- 已完成验证：
+  - 当前 `config.toml` 中尚不存在重复的 `github` MCP 段落，已成功追加。
+  - 已人工确认写入后的关键段落为：
+    - `[mcp_servers.github]`
+    - `command = "/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh"`
+    - `[mcp_servers.github.env]`
+    - `GITHUB_READ_ONLY = "1"`
+    - `GITHUB_TOOLSETS = "default"`
+  - 当前默认 Python 为 `3.9.19`，本机缺少：
+    - 标准库 `tomllib`
+    - 第三方模块 `toml`
+    - 因此本轮未完成自动 TOML 语法解析，只完成了落盘与内容核对。
+- 当前判断：
+  - 配置文件层面的接入已完成。
+  - 由于当前 Codex 会话不是从用户刚设置 PAT 的 shell 启动，因此本会话无法直接看到该环境变量；GitHub MCP 是否真正带 PAT 启动，要在用户从同一 shell 重启 Codex 后验证。
+- 建议下一步：
+  1. 在已设置 PAT 的同一个 shell 中重启 Codex。
+  2. 重启后确认 GitHub MCP 出现在可用 MCP 列表中。
+  3. 先做只读验证，再考虑是否取消 `GITHUB_READ_ONLY = "1"`。
+
+## 2026-04-18 Docker 已就绪，GitHub MCP 改为无 PAT 落盘方案
+
+- 本次目标：
+  - 在 Docker 已安装但当前登录会话尚未刷新 `docker` 组权限的前提下，把 GitHub MCP 的本地接入方式整理成可直接启用、且不把 GitHub PAT 写入配置文件的方案。
+- 实际修改文件：
+  - [`/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh`](/beegfs/home/zhangxianghao/.codex/bin/github-mcp.sh)
+    - 新建
+    - 功能：
+      - 检查 `docker` 是否存在
+      - 检查 `GITHUB_PERSONAL_ACCESS_TOKEN` 是否由外部 shell 注入
+      - 优先尝试直接 `docker run`
+      - 若当前会话仍没有 docker socket 权限，则自动回退到 `sg docker -c 'docker run ...'`
+      - 默认：
+        - `GITHUB_READ_ONLY=1`
+        - `GITHUB_TOOLSETS=default`
+  - [`docs/github_mcp_setup.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/docs/github_mcp_setup.md)
+    - 更新
+    - 现在推荐使用 launcher script + shell 环境变量，而不是把 PAT 直接写进 `~/.codex/config.toml`
+- 已完成验证：
+  - `docker --version` 正常：
+    - `Docker version 29.4.0, build 9d7ad9f`
+  - 当前登录会话仍未刷新组权限：
+    - `id && groups` 仅显示 `hpcusers`
+    - `getent group docker` 已确认用户 `zhangxianghao` 在 `docker` 组内
+    - 直接 `docker info` 仍报：
+      - `permission denied while trying to connect to the docker API at unix:///var/run/docker.sock`
+  - 已确认 `sg docker -c` 可以继承环境变量：
+    - `FOO=bar GITHUB_READ_ONLY=1 GITHUB_TOOLSETS=default sg docker -c 'printf ...'`
+    - 输出为 `bar|1|default`
+- 当前判断：
+  - Docker 已安装完成，且 daemon/socket 侧已就绪。
+  - 阻塞点不再是 Docker 本身，而是：
+    - 当前 shell 会话的补充组未刷新
+    - 以及 GitHub PAT 尚未准备/注入运行环境
+  - 因此最稳妥的接法是：
+    - 先保留 `config.toml` 未激活的状态
+    - 用 launcher script 吃掉 `docker` / `sg docker` 差异
+    - 等 PAT 准备好后再把 `[mcp_servers.github]` 追加到真实配置里
+- 建议下一步：
+  1. 在启动 Codex 的 shell 里执行：
+     - `export GITHUB_PERSONAL_ACCESS_TOKEN=...`
+  2. 把文档中的 `[mcp_servers.github]` 片段追加进：
+     - [`/beegfs/home/zhangxianghao/.codex/config.toml`](/beegfs/home/zhangxianghao/.codex/config.toml)
+  3. 重启 Codex。
+  4. 等下次重新登录后，launcher script 会自动优先走 plain `docker`，不需要再改配置。
+
+## 2026-04-18 GitHub MCP 前置配置文档已补齐
+
+- 本次目标：
+  - 在 Docker 尚未安装完成前，先把 GitHub MCP 接入所需的配置方案和实施步骤整理成仓库内文档，便于后续直接落地。
+- 实际修改文件：
+  - [`docs/github_mcp_setup.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/docs/github_mcp_setup.md)
+    - 新建
+    - 内容包括：
+      - 当前 Codex MCP 配置落点：
+        - `/beegfs/home/zhangxianghao/.codex/config.toml`
+      - 当前环境事实：
+        - 已有本地 `stdio` 型 MCP server
+        - 暂无 `docker`
+        - 暂无 GitHub PAT
+      - GitHub MCP 的推荐第一阶段策略：
+        - 私有仓库
+        - 最小 PAT 权限
+        - `read-only` 模式启动
+      - 可直接粘贴到 `config.toml` 的 GitHub MCP 示例片段
+      - Docker 就绪后的验证顺序
+      - Docker 安装期间可并行推进的仓库配置项
+- 已完成验证：
+  - 已确认当前 Codex MCP 配置文件为：
+    - [`/beegfs/home/zhangxianghao/.codex/config.toml`](/beegfs/home/zhangxianghao/.codex/config.toml)
+  - 已确认当前环境：
+    - `docker` 未安装
+    - `go` 未安装
+    - 现有 MCP server 仅有 `memory-keeper`
+- 当前判断：
+  - Docker 安装完成前，不应直接修改真实 `~/.codex/config.toml` 去接 GitHub MCP。
+  - 更稳妥的路线是先准备文档、PAT 策略和 GitHub 仓库，再在 Docker 到位后一次性接入。
+- 建议下一步：
+  1. 用户创建 GitHub 私有仓库。
+  2. 用户准备 GitHub PAT。
+  3. 继续并行完成本地 git 首次提交与远端 `origin` 配置。
+  4. Docker 到位后，再按 [`docs/github_mcp_setup.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/docs/github_mcp_setup.md) 修改 `~/.codex/config.toml` 并重启 Codex。
+
+## 2026-04-18 本地 Git 仓库已初始化
+
+- 本次目标：
+  - 把当前项目整理成可用的本地 `git` 仓库，为后续上传 GitHub 做准备，同时避免把大数据和运行产物误纳入版本控制。
+- 实际修改文件：
+  - [`.gitignore`](/beegfs/home/zhangxianghao/work/adcirc_runs/.gitignore)
+    - 新建
+    - 当前策略：
+      - 忽略 `archive/`、`logs/`、根目录运行案例目录 `westpac_*/`
+      - 忽略大数据目录与大文件：
+        - `data/SRTM15+.nc`
+        - `data/era5/`
+        - `data/hamtide/`
+        - `data/mesh_qc/`
+        - `data/restored_cases/`
+        - `data/tidal_import/`
+        - `data/uhslc/`
+      - 忽略 `data/test_mesh/` 中绝大部分生成产物，仅保留：
+        - [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.13)
+        - [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14)
+        - [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.15)
+      - 保留小型港口输入：
+        - [`data/port/westpac/WestPacific_Top100_Buffer_20km.shp`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/port/westpac/WestPacific_Top100_Buffer_20km.shp) 及配套文件
+      - 忽略 ADCIRC 运行产物：
+        - `PE*/`
+        - `partmesh.txt`
+        - `metis_graph.txt`
+        - `fort.16`
+        - `fort.63/64/67/68/69/71/72/73/74/80/81`
+        - `padcirc.log`
+        - `adcprep_step*.log`
+        - `driver_run.log`
+      - 忽略工具构建/二进制产物：
+        - `tools/adcirc56_local_gnu/`
+        - `tools/aswip_build/`
+        - `tools/oceanmesh/.git/`
+        - `tools/oceanmesh/datasets/`
+        - `tools/oceanmesh/oceanmesh.egg-info/`
+        - `tools/oceanmesh/*.so`
+        - `tools/oceanmesh/oceanmesh/geometry/*.so`
+- 已完成验证：
+  - 已在仓库根目录执行：
+    - `git init -b main`
+  - 当前仓库已成为本地 git repo：
+    - [`.git/`](/beegfs/home/zhangxianghao/work/adcirc_runs/.git)
+  - 当前未设置本地/全局提交身份：
+    - `git config --get user.name` 为空
+    - `git config --get user.email` 为空
+  - 经过当前 `.gitignore` 过滤后，待跟踪文件约 `210` 个，其中大头在：
+    - `tools/` 约 `172`
+    - `scripts/` 约 `20`
+    - `data/` 约 `8`
+- 当前判断：
+  - 本地 git 初始化已经完成，后续可以直接开始选择文件、分批提交。
+  - 当前最大的版本化决策不是“要不要 git”，而是“`tools/` 下的 vendored 源码是否全部纳入主仓库，还是后面改成子模块/外部依赖”。
+- 建议下一步：
+  1. 先确定是否保留 `tools/OceanMesh2D/`、`tools/oceanmesh/`、`tools/aswip_src/` 进主仓库。
+  2. 配置提交身份：
+     - `git config user.name "..."`  
+     - `git config user.email "..."`  
+  3. 然后做第一次提交，再决定是否添加 GitHub 远端。
+
+## 2026-04-18 14:08 用户要求重开 100 次迭代 mesh 任务
+
+- 本次目标：
+  - 按用户要求重新启动两条纯 shoreline 方案的 Python `oceanmesh` 任务，并把 `max_iter` 提高到 `100`：
+    - `shore2km`
+    - `shore1km`
+- 实际处理：
+  - 已停止旧的 `shore1km` 25 次迭代任务：
+    - 原 driver PID `2237855`
+    - 原 mesh worker PID `2237858`
+  - 未覆盖既有诊断目录，而是新开独立 rerun 目录：
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun)
+    - [`data/test_mesh/shore1km_iter100_20260418_rerun/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore1km_iter100_20260418_rerun)
+  - 启动命令均直接调用最新版 [`scripts/generate_westpac_port_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/generate_westpac_port_mesh.py)，参数固定为：
+    - `lon=99-143`
+    - `lat=4.5-44`
+    - `max-edge-km=60`
+    - `distance-coarsen=2`
+    - `disable-feature-sizing`
+    - `laplacian-iters=8`
+    - `max-iter=100`
+- 当前状态：
+  - 两条新任务都已启动，日志路径：
+    - [`data/test_mesh/shore2km_iter100_20260418_rerun/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore2km_iter100_20260418_rerun/generate.log)
+    - [`data/test_mesh/shore1km_iter100_20260418_rerun/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/shore1km_iter100_20260418_rerun/generate.log)
+  - 截至 2026-04-18 14:08 +0800，两者都已进入：
+    - `Building shoreline and sizing functions`
+    - `Building a distance sizing function...`
+  - 尚未进入 `Commencing mesh generation`，因此还没有新的 iteration 号可报。
+- 风险 / 说明：
+  - 旧的 `port1km_shore2km`、`polygon_matlab 1km/2km`、`point 3km/6km` 任务仍在后台运行。
+  - 若后续需要把机器负载集中到这两条 `iter100` 任务，可以再按优先级停掉其余 mesh 进程。
+
+## 2026-04-18 13:56 shore2km 后处理已修复并已启动 tide-only
+
+- 本次目标：
+  - 修复 [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log) 中的后处理报错，并把 `shore2km` 从 `fort.14.zero_bathy` 推进到 `ADCIRC tide-only` 试跑。
+- 实际修改文件：
+  - [`scripts/generate_westpac_port_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/generate_westpac_port_mesh.py)
+    - 新增 `--mesh-archive`，允许直接从已生成的 `mesh_clean.npz` 恢复边界与 `fort.14`，避免为修后处理而重跑数小时网格迭代
+    - 修复外边界分类中的环形 wrap-around 切片 bug
+    - 将 degree-4 非流形边界节点的修复从“仅复制边界图节点”改为“真实拆分网格拓扑中的单元连接”
+    - 新增仅删除未使用点的轻量清理，避免 `oceanmesh.fix_mesh()` 把重复坐标节点重新合并，导致非流形拓扑复发
+  - [`scripts/run_westpac_port_refine_compare.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/run_westpac_port_refine_compare.py)
+    - 新增 `sync_fort13_node_count()`
+    - 在 `tide` / `storm` case 复制模板 `fort.13` 后，自动把第二行节点数同步为新 `fort.14` 的节点数，避免 `adcprep step 2` 因 `unit 13` 与 `unit 14` 节点数不一致而失败
+- 已完成验证：
+  - `python -m py_compile scripts/generate_westpac_port_mesh.py`
+  - `python -m py_compile scripts/run_westpac_port_refine_compare.py`
+  - `shore2km` 恢复后输出：
+    - [`summary.json`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/summary.json)
+    - [`fort.14.zero_bathy`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/fort.14.zero_bathy)
+  - `zero_bathy` 质检：
+    - [`mesh_check_recovered_v4/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/mesh_check_recovered_v4/summary.md)
+    - 关键结果：
+      - `Boundary edges not on exterior = 0`
+      - `Exterior edges not covered by any boundary chain = 0`
+  - bathy 插值：
+    - [`interpolate_bathy.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/interpolate_bathy.log)
+    - 已生成 [`fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/fort.14)
+  - bathy 网格质检：
+    - [`mesh_check_bathy_v1/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/mesh_check_bathy_v1/summary.md)
+    - 关键结果：
+      - `Boundary edges not on exterior = 0`
+      - `Exterior edges not covered by any boundary chain = 0`
+      - `Extreme depth-jump edges = 1348`
+  - 基准对照：
+    - [`data/test_mesh/baseline_mesh_check_20260418/summary.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/baseline_mesh_check_20260418/summary.md)
+    - 基准 `westpac_v27_baseline_auto2_tide2d_20260418/fort.14` 的 `Extreme depth-jump edges = 1344`
+    - 说明 `shore2km` bathy 深度跳变数量级与当前稳定基准接近，不构成新的异常信号
+- 新增运行目录：
+  - [`westpac_v27_shore2km_tide2d_20260418_parallel23_test/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_tide2d_20260418_parallel23_test)
+    - 已完成：
+      - `fort.13` / `run_adcirc.sh` 模板复制
+      - `fort.14` 替换为修复后的 `shore2km` bathy 网格
+      - `hamtide_boundary.csv`
+      - `fort.15`
+      - `bash -n run_adcirc.sh`
+    - 已启动：
+      - `./run_adcirc.sh 64 /beegfs/home/zhangxianghao/apprepo/adcirc/app/bin`
+      - 启动后已生成：
+        - `driver_run.log`
+        - `adcprep_step1.log`
+        - `adcprep_step2.log`
+        - `fort.16`
+        - `PE0000`-`PE0063`
+      - 首次重启时已修复：
+        - `fort.13` 模板节点数从 `83639` 改为新网格的 `178903`
+      - 当前进度：
+        - 运行已结束，详见 [`padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_shore2km_tide2d_20260418_parallel23_test/padcirc.log)
+        - 关键结果：
+          - 最后推进到 `34.38% COMPLETE`
+          - `WarnElev = 96`
+          - `ErrorElev = 1`
+          - 在 `TIME STEP = 29901` 触发 `Elevation.gt.ErrorElev`
+      - 关键放大量节点：
+        - `ELMAX` 节点 `137473`
+          - 坐标约 `(126.6757868852, 4.5783252027)`
+          - 深度约 `1113.6153 m`
+        - `SPEEDMAX` 节点 `39169`
+          - 坐标约 `(126.7142124064, 4.5556688930)`
+          - 深度约 `189.1291 m`
+          - 位于 `open boundary 2`
+- 当前判断：
+  - `shore2km/generate.log` 的原始失败不是迭代次数不足，而是网格生成完成后的边界重建 bug。
+  - 该 bug 已修复到可生成结构一致的 `fort.14`。
+  - 但修复后的 `shore2km` 在不带港口加密的前提下，`tide-only` 仍然会于 `34.38%` 左右在南侧开边界附近触发 `WarnElev/ErrorElev`。
+  - 因而“港口局部加密是唯一炸解原因”这一假设已被削弱；至少对于当前 Python 生成链路，`shoreline 2 km` 本身也存在不稳定性。
+- 未解决问题 / 风险：
+  - `shore1km`、`polygon_matlab 1km/2km`、`point 3km/6km` 三个 mesh 任务仍在运行，且它们是旧进程，完成后若卡在相同后处理点，需要用新的 `--mesh-archive` 恢复。
+  - `shore2km` 的 `tide-only` 已确认失败，后续若要继续这条线，应优先排查开边界附近的边界/潮汐 forcing/局部网格质量，而不是继续直接接 storm。
+- 建议下一步：
+  1. 优先等待 `point 3km / shore 6km` 与 `polygon_matlab 1km / shore 2km` 完成，以判断“更粗点加密”和“旧 MATLAB 港口多边形加密”哪条线更接近可稳定解。
+  2. `shore2km` 若继续排查，应围绕 `(126.7E, 4.56N)` 一带开边界邻近区域做局部网格/边界强迫诊断。
+  3. 其余正在跑的网格任务一旦结束，优先用新脚本恢复而不是整套重跑。
+
+## 2026-04-18 西太平洋港口加密三方案 compare 已启动
+
+- 本次目标：
+  - 用 Python 版 `oceanmesh` 对比三种 West Pacific 网格尺寸方案，并继续接 `ADCIRC` 的 `tide-only` 与 `Saola HK peak 2.5 d` 风暴潮测试：
+    - `port 1 km + shoreline 2 km`
+    - `shoreline 1 km`
+    - `shoreline 2 km`
+  - 用户补充的生成范围固定为：
+    - `lon = 99-143`
+    - `lat = 4.5-44`
+  - 开海区最大目标边长按用户要求改为约 `60 km`
+    - 当前在脚本里按 `60 / 111 ≈ 0.54054 deg` 近似处理
+- 实际修改文件：
+  - [`scripts/generate_westpac_port_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/generate_westpac_port_mesh.py)
+    - 新建
+    - 功能：
+      - 从 [`data/port/westpac/WestPacific_Top100_Buffer_20km.shp`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/port/westpac/WestPacific_Top100_Buffer_20km.shp) 的 `Longitude/Latitude` 字段重建 `EPSG:4326` 港口点
+      - 生成 Python `oceanmesh` 网格
+      - 基于 [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14) 重建 `fort.14` 边界尾部
+      - 输出 `fort.14.zero_bathy` 与 `summary.json`
+      - 2026-04-18 12:10 +0800 追加：
+        - 打开 `oceanmesh` 内部 `INFO` 日志输出，便于观测 `shoreline`、`sizing` 与后续网格迭代进度
+      - 2026-04-18 12:45 +0800 追加：
+        - 新增 `--port-refine-mode point|polygon_matlab`
+        - `polygon_matlab` 模式按旧 MATLAB 方案在规则尺度场上叠加港口多边形 buffer refine
+        - 新增港口多边形重建输出 `port_polygons_wgs84.geojson`
+  - [`scripts/run_westpac_port_refine_compare.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/run_westpac_port_refine_compare.py)
+    - 新建
+    - 功能：
+      - 串联三方案的网格生成、`SRTM15+` bathy 插值、`fort.14` QC、潮汐边界重建、`tide-only`、`storm` 运行与 `md` 汇总
+      - 2026-04-18 12:10 +0800 追加：
+        - 新增 `--scheme-key`，允许按单方案独立启动 driver，用于并行推进三套方案
+      - 2026-04-18 12:41 +0800 追加：
+        - `mesh-max-iter` 默认值改为 `50`
+        - 新增可覆盖单方案参数：
+          - `--scheme-key-override`
+          - `--scheme-label-override`
+          - `--shoreline-edge-km-override`
+          - `--port-edge-km-override`
+        - 新增 mesh 透传参数：
+          - `--port-refine-mode`
+          - `--port-grade`
+          - `--shoreline-minimum-area-mult`
+    - 当前默认夜间配置：
+      - `distance sizing only`
+      - `feature sizing disabled`
+      - `distance_coarsen = 2`
+      - `mesh max_iter = 25`
+      - `laplacian_iters = 8`
+      - `ADCIRC nproc = 64`
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+  - `data/test_mesh/` 清理：
+    - 删除废弃空目录 `data/test_mesh/tmp_shore2km_20260418/`
+    - 删除废弃失败启动目录 `data/test_mesh/port_refine_compare_20260418_parallel23/`
+- 已完成验证：
+  - `python -m py_compile scripts/generate_westpac_port_mesh.py`
+  - `python -m py_compile scripts/run_westpac_port_refine_compare.py`
+  - 港口源数据复核：
+    - 原始 `geometry` CRS/坐标不适合直接作为西太平洋 refine 输入
+    - 当前已改为依赖其属性字段 `Longitude/Latitude` 重建港口点
+  - 当前正式 compare 驱动已启动：
+    - 驱动 PID：
+      - `2167173`
+    - 当前 worker PID：
+      - `2167174`
+    - 当前阶段：
+      - 第一套 `port1km_shore2km` 已完成港口点重建并进入 `oceanmesh.generate_mesh`
+  - 2026-04-18 12:11 +0800 起，按用户要求改为三套并发推进：
+    - 保留原始 `port1km_shore2km` 任务继续运行：
+      - driver PID `2167173`
+      - mesh worker PID `2167174`
+      - 目录：
+        - [`data/test_mesh/port_refine_compare_20260418/port1km_shore2km/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418/port1km_shore2km)
+    - 新增 `shore2km` 独立 driver：
+      - driver PID `2237468`
+      - mesh worker PID `2237469`
+      - 目录：
+        - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km)
+      - 生成日志：
+        - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log)
+    - 新增 `shore1km` 独立 driver：
+      - driver PID `2237855`
+      - mesh worker PID `2237858`
+      - 目录：
+        - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km)
+      - 生成日志：
+        - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km/generate.log)
+    - 机器资源现场核对：
+      - `512` cores
+      - `503 GiB` RAM
+      - 并发三套方案资源充足
+  - 2026-04-18 12:45 +0800 起新增两条 mesh 诊断分支：
+    - MATLAB 风格港口多边形加密：
+      - 目录：
+        - [`data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418)
+      - 模式：
+        - `polygon_matlab`
+        - `port 1 km + shoreline 2 km`
+        - `max_iter = 50`
+      - 关键产物：
+        - [`port_polygons_wgs84.geojson`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/port_polygons_wgs84.geojson)
+        - [`generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/generate.log)
+      - 当前进度：
+        - `Commencing mesh generation with 442,353 vertices`
+        - `Iteration #1` 耗时 `189.355 s`
+    - 点加密粗尺度调试：
+      - 目录：
+        - [`data/test_mesh/point_refine_port3km_shore6km_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/point_refine_port3km_shore6km_20260418)
+      - 模式：
+        - `point`
+        - `port 3 km + shoreline 6 km`
+        - `max_iter = 50`
+      - 关键产物：
+        - [`port_points_wgs84.geojson`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/point_refine_port3km_shore6km_20260418/port_points_wgs84.geojson)
+        - [`generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/point_refine_port3km_shore6km_20260418/generate.log)
+      - 当前进度：
+        - `Commencing mesh generation with 378,353 vertices`
+        - `Iteration #1` 耗时 `115.286 s`
+        - `Iteration #2` 耗时 `116.193 s`
+  - 当前关键路径：
+    - 方案目录：
+      - [`data/test_mesh/port_refine_compare_20260418/port1km_shore2km/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418/port1km_shore2km)
+    - 生成日志：
+      - [`data/test_mesh/port_refine_compare_20260418/port1km_shore2km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418/port1km_shore2km/generate.log)
+  - `data/test_mesh` 清理已执行：
+    - 保留正在运行的：
+      - `data/test_mesh/port_refine_compare_20260418/`
+      - `data/test_mesh/port_refine_compare_20260418_parallel23_test/`
+    - 删除明确废弃的：
+      - `data/test_mesh/tmp_shore2km_20260418/`
+      - `data/test_mesh/port_refine_compare_20260418_parallel23/`
+- 当前已知风险 / 说明：
+  - 当前 Python `point` 港口 refine 不是“港口 buffer 多边形覆盖”，而是“港口点径向 refine”；已新增 `polygon_matlab` 模式对齐旧 MATLAB 的港口尺度覆盖逻辑。
+  - `polygon_matlab` 当前只复现了港口多边形尺度函数覆盖本身；旧 MATLAB 脚本中的 `fliter/save/clip` 辅助 shapefile 未在当前仓库找到，因此尚未完整复现其岛屿过滤与 `PORT_PROTECT_KM` 的全部上下文。
+  - 原始 `port1km_shore2km` 老任务在 `2026-04-18 04:05:39 +0800` 之后日志没有新的阶段输出；
+    - 进程仍存活
+    - 但缺少内部迭代日志
+    - 因此新增的 `shore1km` / `shore2km` 并行任务已启用更细的 `oceanmesh` 日志，便于后续判断是否真卡死
+  - `4.5-44` 范围下，shoreline 裁剪阶段会出现两条 `Shapely.geometry.Polygon Self-intersection ... Applying tiny buffer to make valid.` 警告；
+    - 当前尚未证明这会导致失败
+    - 但明早若第一方案卡死或失败，优先从这里继续排
+  - 之前高复杂度版本在 `feature sizing` 阶段耗时过长，已切换到更可控的夜间配置：
+    - 关闭 `feature sizing`
+    - 保留 `shoreline distance sizing`
+    - 可选加 `port point sizing`
+  - 这意味着本轮 compare 是“更直接的尺寸场敏感性试验”，不等于完全复刻先前所有 Python 参数。
+- 建议下一步：
+  1. 优先同时查看三套方案日志：
+     - [`data/test_mesh/port_refine_compare_20260418/port1km_shore2km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418/port1km_shore2km/generate.log)
+     - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore2km/generate.log)
+     - [`data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km/generate.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_compare_20260418_parallel23_test/shore1km/generate.log)
+     判断是否已经产出 `mesh_clean.npz` / `fort.14.zero_bathy` / `summary.json`。
+  2. 任一方案一旦过网格生成，继续查看其独立 driver 是否已自动推进到：
+     - bathy 插值
+     - `mesh_check`
+     - `westpac_v27_*_tide2d_*`
+     - `westpac_v27_*_saola_hkpeak_2p5d_*`
+  3. 优先比较新增两条 mesh 诊断分支：
+     - `polygon_matlab 1km/2km`
+     - `point 3km/6km`
+     若二者都能稳定产出 `fort.14.zero_bathy`，再决定是否把其中更合理的一条推进到 bathy/QC/ADCIRC。
+  4. 若三套并发任务仍长期卡在 `generate_mesh`，优先继续从 [`scripts/generate_westpac_port_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/generate_westpac_port_mesh.py) 下调：
+     - `distance_coarsen`
+     - `max_iter`
+     - 或进一步收窄 shoreline 复杂度
+     然后按单方案 driver 方式重跑。
+
+## 2026-04-18 v27 saola_hkpeak_2p5d 运行完成确认
+
+- 本次目标：
+  - 跟踪 [`westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418) 的 `padcirc` 进度，并确认是否正常结束。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 已完成验证：
+  - `tail -n 80 westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/padcirc.log`
+  - `ps -eo pid,etime,cmd | rg 'padcirc|adcirc'`
+  - `rg -n 'WarnElev|ErrorElev|WARNING|ERROR|NaN|floating' westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/padcirc.log westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/full_stderr.log`
+  - 结果复核：
+    - `padcirc.log` 已推进到 `TIME STEP = 216000`
+    - `100.00% COMPLETE`
+    - `MPI terminated with Status = 0`
+    - 现场监控末段进度从 `97.36%` 连续推进到 `100.00%`，无卡死迹象
+    - `padcirc.log` 中未检出 `WarnElev`、`ErrorElev`、`NaN` 或 `floating` 相关异常
+    - `full_stderr.log` 仅有两条预处理告警：
+      - `adcprep step 1 exited with code 1, but completion marker was found in adcprep_step1.log`
+      - `adcprep step 2 exited with code 1, but completion marker was found in adcprep_step2.log`
+    - 当前目录已生成：
+      - [`fort.16`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/fort.16)
+      - [`fort.80`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/fort.80)
+- 未解决问题 / 风险：
+  - `adcprep` 的两条 `WARNING` 没有影响本次积分完成，但如果后续批量复用该脚本，仍建议回看 `run_adcirc.sh` 对返回码和完成标记的判定逻辑。
+  - 当前未见 `fort.63` 或 `maxele.63`；若本案例本应输出面场或极值场，需要按 [`fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/fort.15) 的输出控制项进一步核对。
+- 建议下一步：
+  1. 若接下来要做 `Saola/HK peak` 结果检查，先基于 [`fort.16`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/fort.16) 和 [`fort.80`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_saola_hkpeak_2p5d_20260418/fort.80) 做第一轮结论。
+  2. 若预期应有 `fort.63` / `maxele.63`，优先核对 `fort.15` 的输出开关，再决定是否补跑。
+
+## 2026-04-18 v27_baseline_auto2 长窗提交
+
+- 本次目标：
+  - 基于已跑通的 [`westpac_v27_baseline_auto2_tide2d_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418) 建立 `30 d tide-only` 长窗案例，并按用户要求以 `256` 核提交。
+- 新增案例目录：
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418)
+  - 中间曾建立并试提交：
+    - [`westpac_v27_baseline_auto2_tide30d_512c_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/cancelled_or_partial/westpac_v27_baseline_auto2_tide30d_512c_20260418)
+- 实际修改文件：
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.13)
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.14)
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.15)
+    - `RNDY = 30`
+    - `NBFR = 8`
+    - 复用 [`data/hamtide/processed/westpac_v27_baseline_auto2_hamtide.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/hamtide/processed/westpac_v27_baseline_auto2_hamtide.csv)
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/fort.15.template)
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/run_adcirc.sh`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/run_adcirc.sh)
+  - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418/submit_node91_256.slurm)
+  - [`westpac_v27_baseline_auto2_tide30d_512c_20260418/submit_node91_512.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/cancelled_or_partial/westpac_v27_baseline_auto2_tide30d_512c_20260418/submit_node91_512.slurm)
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 已完成验证：
+  - `bash -n westpac_v27_baseline_auto2_tide30d_256c_20260418/run_adcirc.sh`
+  - `bash -n westpac_v27_baseline_auto2_tide30d_256c_20260418/submit_node91_256.slurm`
+  - `fort.15` 关键字段复核：
+    - `RNDY = 30`
+    - `NBFR = 8`
+- 调度状态：
+  - 先前 `512c` 试提交流程：
+    - `JobID = 360`
+    - `Directory = westpac_v27_baseline_auto2_tide30d_512c_20260418`
+    - `State = CANCELLED`
+    - `Elapsed = 00:01:36`
+    - 按用户要求改回 `256` 核后手动停止
+  - 当前有效作业：
+    - `JobID = 361`
+    - `Name = adcirc_wp_v27_30d`
+    - `Node = node91`
+    - `State = RUNNING`
+    - `Start = 2026-04-18T01:32:45`
+    - 工作目录：
+      - [`westpac_v27_baseline_auto2_tide30d_256c_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide30d_256c_20260418)
+  - 当前启动进度：
+    - `adcprep` 已顺利完成
+    - `slurm-361.out` 已进入 `Running padcirc...`
+- 风险与说明：
+  - `361` 为正式长窗验证作业，当前还未完成，最终稳定性结论以后续 `padcirc.log` 为准。
+  - `512c` 目录保留仅为过程记录，不应继续作为当前主案例目录。
+- 建议下一步：
+  1. 优先持续监控 `JobID=361` 的早期 `padcirc.log`，确认没有初期 `WarnElev/ErrorElev`。
+  2. 若 `361` 能顺利过前期积分，再继续跟踪其 `5%`、`10%`、`100%` 三个关键节点。
+
+## 2026-04-18 oceanmesh Python 环境就绪
+
+- 本次目标：
+  - 为后续使用 Python 版 [`tools/oceanmesh/`](/beegfs/home/zhangxianghao/work/adcirc_runs/tools/oceanmesh) 生成网格准备独立 `conda` 环境，并确认包本体可正常导入。
+- 实际修改文件：
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 环境与安装结果：
+  - 已创建 `conda` 环境：
+    - `oceanmesh_py311`
+    - 路径：
+      - `/beegfs/home/zhangxianghao/apprepo/miniconda3/23.9.0/app/envs/oceanmesh_py311`
+  - 已安装并验证关键依赖：
+    - `numpy`
+    - `scipy`
+    - `shapely`
+    - `geopandas`
+    - `fiona`
+    - `rasterio`
+    - `rioxarray`
+    - `scikit-fmm`
+    - `scikit-image`
+    - `meshio`
+    - `pyproj`
+    - `netCDF4`
+    - `cgal`
+  - 已对 [`tools/oceanmesh/`](/beegfs/home/zhangxianghao/work/adcirc_runs/tools/oceanmesh) 执行：
+    - `conda run -n oceanmesh_py311 python -m pip install -e tools/oceanmesh`
+  - 安装后验证通过：
+    - `python = 3.11.15`
+    - `import oceanmesh` 成功
+    - `import oceanmesh.edgefx` 成功
+    - `import oceanmesh.signed_distance_function` 成功
+    - `oceanmesh.__file__ = /beegfs/home/zhangxianghao/work/adcirc_runs/tools/oceanmesh/oceanmesh/__init__.py`
+    - `oceanmesh.__version__ = 0+untagged.43.ge7053b7.dirty`
+- 风险与说明：
+  - 当前确认的是“环境 + 包安装 + 基础导入”层面已就绪，还没有开始用这套 Python 链真正生成西太平洋网格。
+  - 后续若切换到 `oceanmesh` 生成网格，应优先复用该环境，不要回退到基础 `base` 环境。
+- 建议下一步：
+  1. 在 `oceanmesh_py311` 环境中写一个最小西太平洋区域脚本，先验证 `Region / Shoreline / generate_mesh` 流程。
+  2. 明确 Python 版使用的外边界数据源，是沿用当前修复网格外轮廓，还是另行准备更正式的边界文件。
+
+## 2026-04-18 v27_baseline_auto2 快速试跑
+
+- 本次目标：
+  - 对 [`data/test_mesh/v27_baseline_auto2/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2) 做最小 `ADCIRC` 可运行性测试，先验证 `fort.14` 结构、开边界组织和短时积分稳定性。
+- 新增案例目录：
+  - [`westpac_v27_baseline_auto2_smoke_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_v27_baseline_auto2_smoke_20260418)
+- 实际修改文件：
+  - [`westpac_v27_baseline_auto2_smoke_20260418/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_v27_baseline_auto2_smoke_20260418/fort.13)
+    - 复制自 [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.13)
+  - [`westpac_v27_baseline_auto2_smoke_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_v27_baseline_auto2_smoke_20260418/fort.14)
+    - 复制自 [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.14)
+  - [`westpac_v27_baseline_auto2_smoke_20260418/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_v27_baseline_auto2_smoke_20260418/fort.15)
+    - 复制自 [`data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/adcirc_inputs/fort.15)
+  - [`westpac_v27_baseline_auto2_smoke_20260418/run_adcirc.sh`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_v27_baseline_auto2_smoke_20260418/run_adcirc.sh)
+    - 复制自外部东太平洋可用模板，便于统一执行 `adcprep + padcirc`
+  - [`handoff.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/handoff.md)
+- 已完成验证：
+  - `bash -n westpac_v27_baseline_auto2_smoke_20260418/run_adcirc.sh`
+  - `fort.14` 结构统计：
+    - `154089` elements
+    - `83639` nodes
+    - `3` 条开边界
+    - 开边界节点数分别为 `19 / 139 / 26`
+  - 深度检查：
+    - 全域最小水深 `1.0 m`
+    - 全域无非正水深节点
+    - 开边界最小水深分别为 `156.51 m / 79.38 m / 56.62 m`
+  - 本地 `8` 核短时 smoke test：
+    - `timeout 120s ./run_adcirc.sh 8 /beegfs/home/zhangxianghao/apprepo/adcirc/app/bin`
+    - `adcprep step1 + step2` 通过
+    - 超时前已推进到 `TIME STEP = 22800`
+    - 约 `26.39%` 完成当前 `2 d` 积分窗
+    - 未出现 `WarnElev` 或 `ErrorElev`
+    - `ELMAX = 0`、`SPEEDMAX = 0`，与当前 `NBFR=0` 的零边界强迫设置一致
+  - 已基于 HAMTIDE 为 `184` 个开边界节点生成潮汐强迫：
+    - 中间文件：
+      - [`data/hamtide/processed/westpac_v27_baseline_auto2_hamtide.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/hamtide/processed/westpac_v27_baseline_auto2_hamtide.csv)
+    - 分潮集合：
+      - `M2 S2 N2 K2 K1 O1 P1 Q1`
+    - 共 `1472` 行，等于 `184 x 8`
+  - 新建带潮汐开边界的试跑目录：
+    - [`westpac_v27_baseline_auto2_tide2d_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418)
+  - 本地 `8` 核完整 `2 d tide-only`：
+    - `./run_adcirc.sh 8 /beegfs/home/zhangxianghao/apprepo/adcirc/app/bin`
+    - `adcprep step1 + step2` 通过
+    - `padcirc.log` 推进到 `TIME STEP = 86400`
+    - `100.00% COMPLETE`
+    - `MPI terminated with Status = 0`
+    - 全程未出现 `WarnElev` 或 `ErrorElev`
+    - 运行后半段典型量级：
+      - `|ELMAX|` 约 `2-3 m`
+      - `SPEEDMAX` 峰值约 `3 m/s`
+    - 已生成：
+      - [`fort.16`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418/fort.16)
+      - [`fort.80`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418/fort.80)
+- 风险与说明：
+  - 这张网格现在已经通过了“带正式潮汐开边界的 `2 d tide-only`”稳定性验证，不再只是零强迫结构测试。
+  - 但这仍然只是短窗基线，不等于已经完成长窗 `10-30 d` 稳定性验证。
+  - [`run_record.txt`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v27_baseline_auto2/run_record.txt) 记录的边界来源仍是 `wp_clip (not boundary.shp)`，后续如果要作为正式西太平洋基线，还需要确认这就是最终几何方案。
+- 建议下一步：
+  1. 以 [`westpac_v27_baseline_auto2_tide2d_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v27_baseline_auto2_tide2d_20260418) 为基线，复制出 `10 d` 或 `30 d` 的长窗 `tide-only` 目录。
+  2. 优先继续验证长窗稳定性，而不是马上切到风暴强迫。
+  3. 若长窗也稳定，再决定是否把这张网格提升为新的西太平洋标准基线候选。
+
+## 2026-04-18 西太平洋 pw13-only 对照
+
+- 本次目标：
+  - 在尽量保留原始西太平洋 `ob5m` 控制量的前提下，只把 nodal attribute 从 `quadratic_friction_coefficient_at_sea_floor` 切到 `primitive_weighting_in_continuity_equation`，测试 `fort.13` 类控制对稳定性的影响。
+- 新增案例目录：
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418)
+- 实际修改文件：
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.14)
+    - 复制自原始 `westpac_after_sms_fix_ob5m_tide30d_256c_20260417/fort.14`
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.15)
+    - 仅修改：
+      - 运行名
+      - `NWP` 对应属性名，从 `quadratic_friction_coefficient_at_sea_floor` 改为 `primitive_weighting_in_continuity_equation`
+    - 其余关键控制保持原始 WestPac `ob5m`：
+      - `IM=511112`
+      - `DTDP=2`
+      - `NRAMP=0`
+      - `DRAMP=0`
+      - `TAU0=-1`
+      - `CF=0.0025`
+      - `ELSM=-0.05`
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/fort.13)
+    - 新建统一默认值版：
+      - `primitive_weighting_in_continuity_equation`
+      - 节点数 `245423`
+      - 默认值 `0.03`
+      - 无非默认节点
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/run_adcirc.sh`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/run_adcirc.sh)
+    - 复用支持 `padcirc.log` 的版本
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/submit_node92_256.slurm)
+    - 固定提交到 `pilot / node92 / 256 tasks`
+  - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418/README.md)
+- 已完成验证：
+  - `bash -n run_adcirc.sh`
+  - `bash -n submit_node92_256.slurm`
+  - 本地 `adcprep` `step1 + step2`，`256` 核参数下通过：
+    - `MNE = 470971`
+    - `MNP = 245423`
+    - `MNOPE = 3`
+    - `MNETA = 413`
+    - `MNBOU = 66`
+    - `MNVEL = 19648`
+    - `MNWP = 1`
+    - 新 `fort.13` 已成功本地化
+  - 本地 `4` 核短时 smoke test：
+    - `timeout 90s ./run_adcirc.sh 4 ...`
+    - 在超时前进入积分并跑到至少 `TIME STEP = 1500`
+    - 早期出现一串 `WarnElev`，主要在：
+      - `51026 = (141.6600357728, 38.9469633886), depth 40.7898 m`
+      - `51027 = (141.6627979357, 38.9741477688), depth 28.1968 m`
+    - 这批节点不同于上一轮 EastPac-style 版本最终炸解的北部 `3644/3645/4010/3321` 节点簇
+- 调度状态：
+  - 已提交正式作业：
+    - `JobID = 359`
+    - `Name = adcirc_wp_pw13only`
+    - `Node = node92`
+    - `State = FAILED`
+    - `Elapsed = 00:01:14`
+    - `Start = 2026-04-18T00:16:19`
+    - `End = 2026-04-18T00:17:33`
+    - 工作目录：
+      - [`westpac_after_sms_fix_pw13only_tide30d_256c_20260418/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_pw13only_tide30d_256c_20260418)
+  - 失败细节：
+    - `padcirc` 实际跑到 `TIME STEP = 31268`
+    - 约 `2.41% COMPLETE`
+    - 最终触发 `** ERROR: Elevation.gt.ErrorElev, ADCIRC stopping. **`
+    - 主要爆点重新集中回北部问题簇：
+      - `3645`
+      - `4010`
+      - `3644`
+      - `3322`
+      - `3043`
+    - 同时伴随次级告警节点：
+      - `172230`
+      - `173348`
+      - `33738`
+      - `35841`
+- 风险与说明：
+  - 这比上一轮 EastPac-style 对照更接近“只试 `fort.13` 影响”，但仍不是数学意义的纯单变量，因为 `fort.15` 中的 nodal attribute 名称必须同步修改才能匹配 `fort.13`。
+  - 当前本地 smoke test 已显示更早的 `WarnElev`，说明单纯换成统一 `primitive weighting` 不一定更稳。
+- 建议下一步：
+  1. 持续监控 `JobID=359` 是否比原始 `ob5m` 更早或更晚炸解。
+  2. 重点比较它最终爆点是否仍回到北部 `3644/3645/4010/3321`，还是转移到 `51026/51027` 一带。
+  3. 如果 `359` 更差，则说明“统一 `primitive weighting 0.03`”不是当前网格的正确修复方向。
+
+## 2026-04-17 西太平洋 EastPac 控制对照
+
+- 本次目标：
+  - 在不改西太平洋修复网格本体的前提下，把运行控制尽量对齐到外部东太平洋基线，再做一次 `30 d / 256 core` 稳定性测试。
+- 新增案例目录：
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417)
+- 实际修改文件：
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.14)
+    - 复制自 `data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_ob5m.14`
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.15)
+    - 改为 EastPac 风格控制块：
+      - `IM=0`
+      - `NOLIBF=2`
+      - `DTDP=1`
+      - `NRAMP=1`
+      - `DRAMP=3`
+      - `TAU0=-3`
+      - `A00/B00/C00=0.35/0.30/0.35`
+      - `ELSM=3.0`
+    - 保留西太平洋网格相关内容：
+      - `SLAM0/SFEA0 = 122.008094 23.576690`
+      - 3 条开边界对应的潮汐边界强迫块
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/fort.13)
+    - 新建兼容版属性文件：
+      - `primitive_weighting_in_continuity_equation`
+      - 节点数 `245423`
+      - 默认值 `0.03`
+      - 无非默认节点
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/run_adcirc.sh`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/run_adcirc.sh)
+    - 复用外部东太平洋案例的版本，支持 `srun_taskset_localid` 并写 `padcirc.log`
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/submit_node92_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/submit_node92_256.slurm)
+    - 固定提交到 `pilot / node92 / 256 tasks`
+  - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/README.md)
+- 已完成验证：
+  - `bash -n run_adcirc.sh`
+  - `bash -n submit_node92_256.slurm`
+  - 本地 `adcprep` `step1 + step2`，`256` 核参数下通过：
+    - `MNE = 470971`
+    - `MNP = 245423`
+    - `MNOPE = 3`
+    - `MNETA = 413`
+    - `MNBOU = 66`
+    - `MNVEL = 19648`
+    - `MNWP = 1`
+    - `fort.13` 新属性已被成功本地化
+  - 本地 `4` 核短时 smoke test：
+    - `timeout 90s ./run_adcirc.sh 4 ...`
+    - 在超时前已进入积分并跑到 `TIME STEP = 800`
+    - `ELMAX` 与 `SPEEDMAX` 仍处于很小量级，未见早期炸解
+- 调度状态：
+  - 已提交正式作业：
+    - `JobID = 358`
+    - `Name = adcirc_wp_epctrl30d`
+    - `Node = node92`
+    - `State = FAILED`
+    - `Elapsed = 00:03:17`
+    - `Start = 2026-04-17T23:41:59`
+    - `End = 2026-04-17T23:45:16`
+    - 工作目录：
+      - [`westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_eastpacctrl_tide30d_256c_20260417)
+  - 失败细节：
+    - `padcirc` 实际跑到 `TIME STEP = 129903`
+    - 约 `5.01% COMPLETE`
+    - 先在 `TIME STEP = 129888` 开始出现 `Elevation.gt.WarnElev`
+    - 最终在 `TIME STEP = 129903` 触发 `** ERROR: Elevation.gt.ErrorElev, ADCIRC stopping. **`
+    - 主要爆点仍集中在北部同一簇节点：
+      - `3645 = (131.6918009252, 43.1225545292), depth 10.7238 m`
+      - `4010 = (131.6663900000, 43.1328500000), depth 0.0496 m`
+      - `3644 = (131.6900573401, 43.1424152823), depth -12.7079 m`
+      - `3321 = (131.7114739043, 43.1472360014), depth 0.1355 m`
+  - 对比旧控制量版本：
+    - 旧 `westpac_after_sms_fix_ob5m_tide30d_256c_20260417` 在 `TIME STEP = 22654`、约 `1.74%` 时炸解
+    - 新 EastPac-style 控制量把炸解明显延后到 `TIME STEP = 129903`、约 `5.01%`
+    - 但没有改变“最终仍在同一北部近岸问题区失稳”的结论
+- 风险与说明：
+  - 这不是对东太平洋案例的逐字节参数拷贝，而是“尽量移植可移植的控制量”。
+  - 下列内容必须保留西太平洋自身版本，不能生搬东太平洋：
+    - `fort.14`
+    - `SLAM0/SFEA0`
+    - 开边界潮汐振幅/相位块
+  - `fort.13` 中未复制东太平洋那份按节点定制的 `primitive weighting` 空间分布，只采用统一默认值 `0.03`；因此本案例更准确地说是 “EastPac-style controls”。
+- 建议下一步：
+  1. 与仍在运行的外部东太平洋控制作业 `JobID=357` 对比增长曲线与告警节点。
+  2. 把结论收敛到网格/边界局部问题，而不是继续优先怀疑外层控制参数。
+  3. 下一轮优先处理北部这簇近岸浅水/露陆节点与边界表达，而不是继续只改 `fort.15`。
+
+## 当前定位
+
+- 本仓库现在只保留未来继续跑 `ADCIRC` 所需的活跃层。
+- 历史运行目录、日志、图件和旧交接记录已统一迁入 `archive/`。
+- 后续还会复用的工具和数据集已保留在根目录活跃层，没有继续归档。
+- 后续如果用户提供新网格，直接按 [docs/new_mesh_runbook.md](/beegfs/home/zhangxianghao/work/adcirc_runs/docs/new_mesh_runbook.md) 执行。
+
+## 根目录当前保留内容
+
+- `docs/`
+- `scripts/`
+- `tools/`
+- `data/`
+- `tc/`
+- `AGENTS.md`
+- `handoff.md`
+
+## 历史内容现在的位置
+
+- 历史完整交接：[`archive/docs/handoff_full_20260417.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/docs/handoff_full_20260417.md)
+- 历史运行目录：[`archive/runs/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs)
+- 根目录旧 `slurm` 日志：[`archive/logs/root_slurm/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/logs/root_slurm)
+- 历史图件：[`archive/results/figures/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/results/figures)
+- 历史临时目录：[`archive/tmp/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/tmp)
+- 归档结构说明：[`archive/README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/README.md)
+
+## 当前活跃工具和数据
+
+- 活跃数据目录：[`data/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data)
+- 活跃工具目录：[`tools/`](/beegfs/home/zhangxianghao/work/adcirc_runs/tools)
+- 已恢复的 `OceanMesh2D`：[`tools/OceanMesh2D/`](/beegfs/home/zhangxianghao/work/adcirc_runs/tools/OceanMesh2D)
+- 已恢复的观测/中间数据：
+  - [`data/uhslc/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/uhslc)
+  - [`data/tidal_import/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/tidal_import)
+  - [`data/mesh_qc/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/mesh_qc)
+  - [`data/SRTM15+.nc`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/SRTM15+.nc)
+
+## 仍值得复用的历史案例
+
+- 西太平洋长时序潮汐基线：[`archive/runs/westpac_long_30d_256c_20260416/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_long_30d_256c_20260416)
+- Doksuri `1.5 d` 成功风暴窗：[`archive/runs/events/2023/doksuri_2023201N13134_exec_1p5d_20260416/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/events/2023/doksuri_2023201N13134_exec_1p5d_20260416)
+- Doksuri `2.97 d northdeep` 稳定长窗：[`archive/runs/events/2023/doksuri_2023201N13134_exec_2p97d_northdeep_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/events/2023/doksuri_2023201N13134_exec_2p97d_northdeep_20260417)
+- Saola `2.5 d` 峰值风暴窗：[`archive/runs/events/2023/saola_2023234N18128_exec_hkpeak_2p5d_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/events/2023/saola_2023234N18128_exec_hkpeak_2p5d_20260417)
+
+## 当前已验证状态
+
+- 现场复核 `2026-04-18` 调度状态时：
+  - `JobID=335` 已被手动取消
+  - `sacct` 记录为：
+    - `State = CANCELLED by 20002`
+    - `End = 2026-04-18T00:18:41`
+- 当前 `squeue -j 335,357,359` 已为空；也就是说此刻调度器里没有这些作业的活动条目。
+
+## 下一执行者
+
+1. 等用户提供新网格。
+2. 不要在 `archive/` 内继续改历史目录；从历史模板复制出一个新的工作目录。
+3. 先做 `fort.14` QC，再做短窗/长窗 `tide-only`，最后才做 `storm`。
+4. 每完成一轮新网格测试后，更新本文件，并按需要补充 `docs/run_archive_20260417.md`。
+
+## 2026-04-17 v24 测试网格快速判断
+
+- 检查目录：[`data/test_mesh/v24/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v24)
+- 新生成 QC 输出：[`data/test_mesh/v24/mesh_check/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/v24/mesh_check)
+- 已确认：
+  - `West_Pacific_mesh.14` 结构拓扑是干净的：
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+    - 没有极端深度跳变或极端面积比告警
+  - `boundary_check_v24.txt` 给出的 3 条开边界位置与 `fort.14` 一致：
+    - `top`
+    - `right`
+    - `bottom`
+  - 当前 `fort.14` 所有节点深度均为 `0.0`；用户已确认这是因为此版本还没有插入水深，因此该现象本身当前不作为坏网格证据。
+- 当前判断：
+  - 这张 v24 在“纯几何/边界拓扑”层面可以视为基本正常。
+  - 但在“尺寸控制是否严格兑现”层面仍值得继续复核：
+    - 开边界上已观察到最长边约 `77-87 km`
+    - 全域最长边约 `111 km`
+    - 因而它并不是对 `OB cap` / `max_el` 的严格硬满足版本，而更像是总体趋势上受控、局部仍有放宽。
+- 建议下一步：
+  - 插入 bathy 后再复核一次：
+    - 开边界端点水深
+    - 开边界附近 edge length
+    - 是否仍有“太平洋转折线被判成岸线”的现象
+  - 若后续仍依赖 `OceanMesh2D` 自动边界分类，不要在无 bathy 阶段用深度条件去判断 open boundary。
+
+## 2026-04-17 恢复旧西太平洋基线
+
+- 本次目标：
+  - 用户要求恢复旧西太平洋网格，并判断在“不追求很高精度”的前提下是否还能继续跑。
+- 实际恢复目录：
+  - [`data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0)
+- 恢复文件：
+  - `fort.13`
+  - `fort.14`
+  - `fort.15`
+  - `chg_fort15starttime.sh`
+  - `README.md`
+- 来源：
+  - `/beegfs/nas-backup-zxh/node85-data/adcirc-56.0.3/work/BeiDaXiangMu/DonTaiPinYang_SuoXiao/nws0/20210301_0331_TianWenChao`
+- 已完成验证：
+  - 对恢复版 `fort.14` 运行 [`scripts/check_fort14_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/check_fort14_mesh.py)
+  - QC 输出目录：
+    - [`data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0/mesh_check/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0/mesh_check)
+  - 当前结果：
+    - `Elements = 483452`
+    - `Nodes = 247602`
+    - `Open boundaries = 1`
+    - `Boundary edges not on exterior = 0`
+    - `Exterior edges not covered by any boundary chain = 0`
+- 当前判断：
+  - 旧西太平洋基线并不是“超高精度特制网格”，但它是一条结构和运行逻辑都更稳定的老链路。
+  - 如果用户接受较低精度、以“先跑通且物理上大体合理”为目标，优先回到这条旧基线比继续在当前错误边界几何的新网格上硬调更稳妥。
+- 风险与未完成项：
+  - 恢复的是 `nws0` 潮汐基线，不是完整新风暴案例。
+  - 该旧网格只有 `1` 条开边界，和当前新制网中计划的多段开边界设想不同。
+  - QC 中仍有若干深度跳变边，需要结合具体应用场景判断是否可接受。
+
+## 2026-04-17 after_sms_fix 边界复核
+
+- 本次目标：
+  - 复核 [`data/test_mesh/after_sms_fix/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix) 是否确实包含 3 条开边界。
+- 现有源文件：
+  - [`fix_angle.grd`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle.grd)
+  - [`fix_angle.sms`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle.sms)
+- 复核结论：
+  - `fix_angle.grd` 的边界尾部明确给出：
+    - `NOPE = 3`
+    - `NETA = 413`
+    - `NBOU = 65`
+    - `NVEL = 19629`
+  - 3 条开边界节点数分别为：
+    - `62`
+    - `270`
+    - `81`
+  - 近似坐标范围：
+    - `OB#1 lon[134.3876, 140.4320] lat[43.1318, 43.2056]`
+    - `OB#2 lon[118.1854, 143.7307] lat[4.7589, 42.7275]`
+    - `OB#3 lon[103.4325, 114.6379] lat[4.7589, 4.8104]`
+  - 额外发现：
+  - 原始 `fix_angle.grd` 不能被当前仓库的 `fort.14` 解析脚本直接读取。
+  - 原因是节点编号不连续：
+    - 文件头 `NP = 245423`
+    - 但节点 ID 最大到 `245438`
+    - 存在 `15` 个缺号，且有 `14` 个节点 ID 超过文件头 `NP`
+- 本次新增文件：
+  - [`fix_angle_renumbered.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle_renumbered.14)
+    - 将 `fix_angle.grd` 按节点出现顺序重编号为连续 `1..NP`
+    - 保留 `3` 条开边界与 `65` 条陆边界
+  - 对重编号副本的 QC：
+  - 输出目录：
+    - [`mesh_check_renumbered/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/mesh_check_renumbered)
+  - 结果摘要：
+    - `Open boundaries = 3`
+    - `Boundary edges not on exterior = 2`
+    - `Exterior edges not covered by any boundary chain = 19`
+  - 说明：
+    - `after_sms_fix` 确实已经不是“只有 1 条开边界”的状态。
+    - 但它还不是完全干净的最终 `fort.14`，边界链仍有少量未闭合/未覆盖问题，需要继续修补。
+
+## 2026-04-17 after_sms_fix 边界链修补
+
+- 本次目标：
+  - 修复 `fix_angle_renumbered.14` 中剩余的边界链问题：
+    - `Boundary edges not on exterior = 2`
+    - `Exterior edges not covered by any boundary chain = 19`
+- 新增脚本：
+  - [`scripts/repair_after_sms_fix_boundaries.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/repair_after_sms_fix_boundaries.py)
+- 新增输出：
+  - [`data/test_mesh/after_sms_fix/fix_angle_repaired.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle_repaired.14)
+  - [`data/test_mesh/after_sms_fix/mesh_check_repaired/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/mesh_check_repaired)
+- 实际修补内容：
+  - 在 `land boundary 5` 中补回两段被跳过的真实外边界节点：
+    - `221251 -> 221556 -> 221859 -> 222169 -> 222168 -> 222172`
+    - `23919 -> 23681 -> 23682`
+  - 追加 1 条原先完全漏掉的闭合陆边界链（`ibtype=1`）：
+    - `57867 -> 58782 -> 59696 -> 60637 -> 61611 -> 62668 -> 63744 -> 62670 -> 61615 -> 60639 -> 59698 -> 58784 -> 57867`
+- 修补后 QC 结果：
+  - `Open boundaries = 3`
+  - `Land boundaries = 66`
+  - `Boundary edges not on exterior = 0`
+  - `Exterior edges not covered by any boundary chain = 0`
+  - `Shallow nodes on uncovered exterior edges = 0`
+  - `Extreme depth-jump edges = 0`
+  - `Extreme adjacent area-ratio edges = 0`
+- 当前判断：
+  - `fix_angle_repaired.14` 已经达到当前仓库静态边界/拓扑检查口径下的干净状态。
+  - 它比原始 `fix_angle.grd` 和中间的 `fix_angle_renumbered.14` 更适合作为下一步 `ADCIRC` 试跑输入。
+- 仍需注意：
+  - 当前所有节点深度仍为 `0.0`，这说明这一步解决的是边界链与格式问题，不是 bathy 问题。
+  - 真正用于物理模拟前，仍应补入 bathymetry，再做一次短窗 `tide-only` 试跑。
+
+## 2026-04-17 after_sms_fix bathy 注入与 tide-only 冒烟
+
+- 本次目标：
+  - 把 `after_sms_fix` 修补后的 3 开边界网格补成可进入 `ADCIRC` 运行链的版本，而不再停留在零水深几何检查阶段。
+- 新增脚本：
+  - [`scripts/interpolate_fort14_bathy_from_srtm15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/interpolate_fort14_bathy_from_srtm15.py)
+    - 从 [`data/SRTM15+.nc`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/SRTM15+.nc) 按网格包围盒切出 DEM 子区
+    - 对 `fort.14` 节点做规则网格双线性插值
+    - 输出新的带 bathy `fort.14`
+    - 可选仅对开边界节点施加最小水深钳制
+- 新增中间与最终网格：
+  - 原始插值版：
+    - [`data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_raw.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_raw.14)
+    - [`data/test_mesh/after_sms_fix/mesh_check_srtm15_raw/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/mesh_check_srtm15_raw)
+  - 开边界最小水深 `5 m` 修复版：
+    - [`data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_ob5m.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_ob5m.14)
+    - [`data/test_mesh/after_sms_fix/mesh_check_srtm15_ob5m/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/after_sms_fix/mesh_check_srtm15_ob5m)
+- 关键结果：
+  - 原始 SRTM15+ 插值后：
+    - 全域深度范围：`-1637.897` 到 `10248.641 m`
+    - `413` 个开边界节点中有 `18` 个落到 `<= 0 m`
+    - 3 条开边界分别有 `8 / 6 / 4` 个非正水深节点
+  - `ob5m` 修复后：
+    - 对 `20` 个开边界浅水/露陆节点施加 `min depth = 5 m`
+    - 开边界深度范围变为：`5.000` 到 `8188.572 m`
+    - `fort.14` 拓扑仍保持干净：
+      - `Boundary edges not on exterior = 0`
+      - `Exterior edges not covered by any boundary chain = 0`
+- 新增可运行短窗目录：
+  - [`westpac_after_sms_fix_ob5m_tide2d_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417)
+  - 目录内已冻结：
+    - `fort.14`：来自 `fix_angle_repaired_srtm15_ob5m.14`
+    - `fort.13`：最小合法 uniform `quadratic_friction_coefficient_at_sea_floor = 0.0025`
+    - `fort.15.template`：来自 `archive/runs/westpac_test_open_boundary/fort.15`
+    - `hamtide_boundary.csv`：由 [`scripts/extract_hamtide_boundary.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/extract_hamtide_boundary.py) 生成
+    - `fort.15`：由 [`scripts/build_tidal_fort15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/build_tidal_fort15.py) 生成，`RNDAY = 2.0`
+    - `run_adcirc.sh`
+    - `README.md`
+- 已完成验证：
+  - `python3 -m py_compile scripts/interpolate_fort14_bathy_from_srtm15.py`
+  - `python3 scripts/check_fort14_mesh.py --fort14 data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_raw.14 ...`
+  - `python3 scripts/check_fort14_mesh.py --fort14 data/test_mesh/after_sms_fix/fix_angle_repaired_srtm15_ob5m.14 ...`
+  - `python3 scripts/extract_hamtide_boundary.py --fort14 westpac_after_sms_fix_ob5m_tide2d_20260417/fort.14 ...`
+  - `python3 scripts/build_tidal_fort15.py --template-fort15 westpac_after_sms_fix_ob5m_tide2d_20260417/fort.15.template ... --runday 2.0`
+  - `bash -n westpac_after_sms_fix_ob5m_tide2d_20260417/run_adcirc.sh`
+  - 使用 `/beegfs/home/zhangxianghao/apprepo/adcirc/app/bin/adcprep` 对该目录执行 `step1 + step2`
+    - `ADCPREP COMPLETED`
+    - 识别结果：
+      - `MNOPE = 3`
+      - `MNETA = 413`
+      - `MNBOU = 66`
+      - `MNVEL = 19648`
+      - `MNWP = 1`
+  - 使用 `mpirun -np 4 padcirc` 做 `90 s` 冒烟：
+    - 超时返回码 `124`，属于人为 `timeout`
+    - 模型已真正进入积分并推进到：
+      - `TIME STEP = 1500` (`1.74%`)
+      - `TIME STEP = 1800` (`2.08%`)
+    - 没有在读入/预处理阶段崩溃
+- 当前判断：
+  - 这张 SMS 修补后的西太平洋网格，现在已经被补成“能进入 ADCIRC 积分”的 `tide-only` case。
+  - 若用户目标是“先跑通，不追求高精度”，当前最可用入口就是：
+    - [`westpac_after_sms_fix_ob5m_tide2d_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417)
+- 风险与未完成项：
+  - `ob5m` 方案对 `20` 个开边界节点做了工程性最小水深修补，目的是先保证边界可运行，不代表这些位置的岸线/浅滩物理上已最优。
+  - `mesh_check_srtm15_raw` 与 `mesh_check_srtm15_ob5m` 仍报告 `5584` 条 extreme depth-jump edges，这更多反映原始 topo-bathy 与岸线过渡陡，不等价于立即不可跑，但长窗仍值得继续盯。
+  - `padcirc_smoke.log` 中有持续的 `Elevation.gt.WarnElev`，主要落在 `node 51027` 附近：
+    - 该点坐标约 `(141.6628E, 38.9741N)`，深度 `28.20 m`
+    - 属于 `land boundary 6`
+    - 当前 `90 s` 冒烟内并未导致立即炸解，但长窗稳定性仍需继续验证
+- 建议下一步：
+  1. 直接在 [`westpac_after_sms_fix_ob5m_tide2d_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417) 上跑完整 `2 d tide-only`。
+  2. 若完整 `2 d` 稳定，再复制该目录做 `10 d tide-only` 基线。
+  3. 若后续仍在 `node 51027 / 51026` 一带出现持续放大，再优先对该局部做最小 bathy 平滑，且不要改动开边界节点。
+
+## 2026-04-17 after_sms_fix 30d 256c 长窗提交
+
+- 本次目标：
+  - 按用户要求，基于当前 `after_sms_fix_ob5m` 可运行网格，直接开一个 `256` 核、`30 d` 的 `tide-only` 长窗试跑。
+- 新增目录：
+  - [`westpac_after_sms_fix_ob5m_tide30d_256c_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417)
+- 目录内冻结文件：
+  - `fort.14`
+    - 复制自 [`westpac_after_sms_fix_ob5m_tide2d_20260417/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417/fort.14)
+  - `fort.13`
+    - 复制自 [`westpac_after_sms_fix_ob5m_tide2d_20260417/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417/fort.13)
+  - `fort.15.template`
+    - 复制自 [`westpac_after_sms_fix_ob5m_tide2d_20260417/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417/fort.15.template)
+  - `hamtide_boundary.csv`
+    - 复制自 [`westpac_after_sms_fix_ob5m_tide2d_20260417/hamtide_boundary.csv`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/smoke_or_reference/westpac_after_sms_fix_ob5m_tide2d_20260417/hamtide_boundary.csv)
+  - `fort.15`
+    - 由 [`scripts/build_tidal_fort15.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/build_tidal_fort15.py) 重生，主要变更为 `RNDAY = 30.0`
+  - `run_adcirc.sh`
+  - [`README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417/README.md)
+  - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417/submit_node91_256.slurm)
+- 已完成验证：
+  - `bash -n run_adcirc.sh`
+  - `bash -n submit_node91_256.slurm`
+  - 检查 `fort.15`：
+    - `RNDAY = 30`
+    - `NBFR = 8`
+  - 在新目录本地先执行 `256` 核 `adcprep step1 + step2`
+    - `ADCPREP COMPLETED`
+    - 识别参数：
+      - `MNPROC = 256`
+      - `MNOPE = 3`
+      - `MNETA = 413`
+      - `MNBOU = 66`
+      - `MNVEL = 19648`
+      - `MNWP = 1`
+- 集群提交状态：
+  - 已提交：
+    - `sbatch submit_node91_256.slurm`
+  - 当前作业：
+    - `JobID = 356`
+    - `Partition = pilot`
+    - `NodeList = node91`
+    - `NumTasks = 256`
+    - `TimeLimit = 48:00:00`
+  - 启动确认：
+    - [`slurm-356.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417/slurm-356.out) 已显示：
+      - `Preparing subdomain files with adcprep...`
+      - `ADCPREP COMPLETED`
+      - `INFO: ADCIRC_Run: Begin timestepping.`
+    - 当前已推进到：
+      - `TIME STEP = 4800`
+      - `0.37% COMPLETE`
+- 当前判断：
+  - 这条 `30 d / 256c` 试跑链路已经真正启动，不是只停在排队或预处理阶段。
+  - 当前最值得继续盯的是：
+    - [`slurm-356.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417/slurm-356.out)
+    - [`slurm-356.err`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_after_sms_fix_ob5m_tide30d_256c_20260417/slurm-356.err)
+    - 后续生成的 `padcirc.log` / `fort.16`
+- 风险与未完成项：
+  - 这只是刚起跑阶段，尚未证明 `30 d` 长窗一定稳定。
+  - 先前短窗中出现过 `node 51027 / 51026` 一带的 `WarnElev`，长窗仍应优先盯这一片区。
+  - 当前 `slurm-356.err` 里出现了 `adcprep` 返回码非零但日志含 completion marker 的 warning，这一行为与现有 `run_adcirc.sh` 兼容，不等价于预处理失败。
+- 建议下一步：
+  1. 继续观察 `JobID=356` 的 `slurm-356.out` 是否出现持续放大、`WarnElev`、`ErrorElev` 或 MPI 退出。
+  2. 若 `30 d` 中途失败，先不要重制网格，先定位是哪个节点/区域开始放大。
+  3. 若 `30 d` 真正跑完，再把这套目录作为当前 `after_sms_fix` 网格的首个长窗 `tide-only` 基线。
+
+## 2026-04-17 外部 DonTaiPinYang 30d 256c 对照试跑
+
+- 本次目标：
+  - 按与 `after_sms_fix` 长窗相同的格式，给“外部东太平洋 DonTaiPinYang”做一个 `256c / 30d / tide-only` 对照试跑，判断当前炸解是否更像网格本身问题，而不是环境/求解器普遍问题。
+- 关键核实：
+  - 已确认：
+    - [`data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/restored_cases/westpac_backup_dontaipinyang_20210301_0331_nws0/fort.14)
+    - [`archive/runs/events/2009/external_dontaipinyang_2009101200_nws5_speedtest/np256/fort.14`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/events/2009/external_dontaipinyang_2009101200_nws5_speedtest/np256/fort.14)
+  - 上述两份 `fort.14` `cmp` 结果为一致，说明恢复的 `nws0` 基线和外部东太平洋 `DonTaiPinYang` 用的是同一张网格。
+- 新增目录：
+  - [`external_dontaipinyang_tide30d_256c_20260417/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417)
+- 目录内文件：
+  - `fort.14`
+    - 复制自恢复的外部 `nws0` 基线
+  - `fort.13`
+    - 复制自恢复的外部 `nws0` 基线
+  - `fort.15`
+    - 基于恢复的外部 `nws0` 基线修改：
+      - run description 改为 `DonTaiPinYangTide30d`
+      - run id 改为 `external_dtp_30d_256c`
+      - `RNDAY = 30`
+  - `run_adcirc.sh`
+  - [`README.md`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417/README.md)
+  - [`submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417/submit_node91_256.slurm)
+- 已完成验证：
+  - `bash -n run_adcirc.sh`
+  - `bash -n submit_node91_256.slurm`
+  - 本地 `256` 核 `adcprep step1 + step2`
+    - `ADCPREP COMPLETED`
+    - 识别参数：
+      - `MNPROC = 256`
+      - `MNE = 483452`
+      - `MNP = 247602`
+      - `MNOPE = 1`
+      - `MNETA = 160`
+      - `MNBOU = 34`
+      - `MNVEL = 11692`
+      - `MNWP = 1`
+    - 运行时提示：
+      - `NTIF and NTIP are not consistent`
+      - `Program will reset NTIP = 0 and continue`
+      - 该提示未阻止预处理完成
+- 集群提交状态：
+  - 已提交：
+    - `sbatch submit_node91_256.slurm`
+  - 最终作业状态：
+    - `JobID = 357`
+    - `Partition = pilot`
+    - `NodeList = node91`
+    - `NumTasks = 256`
+    - `State = COMPLETED`
+    - `ExitCode = 0:0`
+    - `Start = 2026-04-17T23:24:01`
+    - `End = 2026-04-18T00:13:21`
+    - `Elapsed = 00:49:20`
+  - 已确认：
+    - [`slurm-357.out`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417/slurm-357.out) 显示：
+      - `ADCPREP COMPLETED`
+      - `Running padcirc...`
+    - [`padcirc.log`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/external_dontaipinyang_tide30d_256c_20260417/padcirc.log) 最终推进到：
+      - `TIME STEP = 2592000`
+      - `100.00% COMPLETE`
+      - 末尾 `MPI terminated with Status = 0`
+- 当前判断：
+  - 外部东太平洋同网格基线在同样 `256c / 30d / tide-only` 格式下已经完整顺利跑完。
+  - 从完成日志看，没有出现导致作业失败的 `WarnElev/ErrorElev` 连锁失稳。
+  - 这使得“当前 `after_sms_fix` 长窗炸解更偏向网格/边界局部问题，而不是求解环境普遍问题”的判断更强。
+- 风险与未完成项：
+  - 该对照已经完成，因此这部分不再是未完成项。
+- 建议下一步：
+  1. 继续把 `357` 作为“环境和外部基线可完整跑通”的参照。
+  2. 优先回到 `after_sms_fix` 的局部网格/边界修复，不必再把问题归因到软件栈整体。
+
+## 2026-04-18 port_refine_polygon_matlab_1km_2km 炸解时间核实
+
+- 本次目标：
+  - 将 `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/` 中已生成的 `mesh_clean.npz` 恢复为可跑 ADCIRC 的 `fort.14` 网格，并做一次 `2 d / tide-only / 16 核` 试跑，核实该港口加密网格的实际炸解时间。
+- 实际修改 / 新增文件：
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/rebuild_from_archive.log`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/fort.14.zero_bathy`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/fort.14`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/interpolate_bathy.log`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/mesh.png`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/summary.json`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/mesh_qc.log`
+  - `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/mesh_check/`
+  - `westpac_v27_port_refine_polygon_matlab_1km_2km_tide2d_20260418_blowupcheck/`
+- 为什么这样做：
+  - 该 case 原目录之前只有 `mesh_clean.npz` 和生成日志，无法直接判断 ADCIRC 稳定性。
+  - 需要先从现有清理后网格恢复边界、插值水深、生成潮汐边界和 `fort.15`，再用与基线 `tide2d` 一致的运行骨架做最小化对照试跑。
+- 已完成验证：
+  - 使用当前 `scripts/generate_westpac_port_mesh.py --mesh-archive ...` 从现有 `mesh_clean.npz` 成功重建边界。
+    - 非流形边界节点已被拆分修复。
+    - 成功写出 `fort.14.zero_bathy` 和 `summary.json`。
+  - `python scripts/interpolate_fort14_bathy_from_srtm15.py ...`
+    - 成功写出带水深的 `fort.14`
+    - 节点数 `367155`
+    - 开边界浅水钳制 `< 50 m` 的节点数 `37`
+  - `python scripts/check_fort14_mesh.py ...`
+    - `Exterior edges not covered by any boundary chain: 0`
+    - `Boundary edges not on exterior: 0`
+    - 但 `Repeated boundary nodes: 258`
+    - 且 `WARNING: read14FindDims: Number of land boundary nodes was set to 1211 but 1209 were found.` 在运行时出现
+  - 新建试跑目录 [`westpac_v27_port_refine_polygon_matlab_1km_2km_tide2d_20260418_blowupcheck/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_port_refine_polygon_matlab_1km_2km_tide2d_20260418_blowupcheck)
+    - 复制基线 `tide2d` 的 `fort.13`、`fort.16`、`run_adcirc.sh`
+    - 替换为新网格的 `fort.14`
+    - 提取 HAMTIDE 边界并生成新的 `fort.15`
+    - `bash -n run_adcirc.sh` 通过
+    - `./run_adcirc.sh 16 /beegfs/home/zhangxianghao/apprepo/adcirc/app/bin` 已完成试跑
+  - 试跑结果：
+    - 首次 `WarnElev`：
+      - `TIME STEP = 958`
+      - `TIME = 1916 s`
+      - 约 `0h31m56s`
+      - 初始异常点主要出现在 `node 136742`
+    - 最终炸解：
+      - `TIME STEP = 33802`
+      - `TIME = 67604 s`
+      - 约 `18h46m44s`
+      - `ELMAX = -1.0208E+003 AT NODE 38532`
+      - `** ERROR: Elevation.gt.ErrorElev, ADCIRC stopping. **`
+      - `MPI terminated with Status = 0`
+    - 对比：
+      - `westpac_v27_shore2km_tide2d_20260418_parallel23_test` 的炸解时刻是 `59802 s`，约 `16h36m42s`
+      - 当前港口加密 case 实际比 `shore2km` 多坚持了 `7802 s`，约 `2h10m02s`
+- 当前判断：
+  - “是否加密”不是唯一决定炸解快慢的因素。
+  - 该港口加密网格虽然很早出现 `WarnElev`，但并未立刻发散，而是在更晚的时刻换到另一个节点 `38532` 后触发 `ErrorElev`。
+  - 与 `shore2km` 相比，这个 case 的异常模式更像“长期带局部告警运行，最后在另一处失稳”，而不是“早告警即早炸”。
+- 未解决问题 / 风险：
+  - `Repeated boundary nodes: 258`
+  - 运行期 `read14FindDims` 的 land-boundary 节点数不一致 warning 仍未解释清楚
+  - 目前还没有把 `node 136742` 和最终炸点 `node 38532` 映射回具体地理位置做局部网格诊断
+- 建议下一步：
+  1. 先把 `node 136742` 与 `node 38532` 映射到经纬度和邻近单元，确认是不是同一片局部海岸/港口区域。
+  2. 对照 `shore2km` 的炸点区域，看两者是否共享同一类边界闭合、浅滩或局部过陡水深问题。
+  3. 若继续比较“加密尺度 vs 稳定性”，下一轮应控制变量，只改 `max_iter` 或只改港口加密尺度，不要同时混入不同边界/水深细节。
+
+## 2026-04-18 port_refine_polygon_matlab_1km_2km 违规小岛屿填补规则实验
+
+- 本次目标：
+  - 在 `scripts/generate_westpac_port_mesh.py` 中增加“删除违规小岛屿”的正式规则，但实现方式不是单纯在导出 `fort.14` 时删 boundary，而是在网格拓扑里填补贴近开边界、面积很小的闭合小环。
+  - 在 `data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/` 上做一次独立实验，并启动一份新的 `tide2d` 稳定性对照。
+- 实际修改 / 新增文件：
+  - 修改 [`scripts/generate_westpac_port_mesh.py`](/beegfs/home/zhangxianghao/work/adcirc_runs/scripts/generate_westpac_port_mesh.py)
+  - 新增目录 [`data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/exp_fill_closed_islands/`](/beegfs/home/zhangxianghao/work/adcirc_runs/data/test_mesh/port_refine_polygon_matlab_1km_2km_20260418/exp_fill_closed_islands)
+  - 新增目录 [`westpac_v27_port_refine_polygon_matlab_1km_2km_fill_closed_tide2d_20260418_blowupcheck/`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v27_port_refine_polygon_matlab_1km_2km_fill_closed_tide2d_20260418_blowupcheck)
+- 为什么这样做：
+  - 之前尝试过“只在 `fort.14` 导出阶段过滤 closed land boundary”，这会导致 `Exterior edges not covered by any boundary chain > 0`，本质上是坏网格。
+  - 这次改成先识别满足阈值的小闭环，再用耳切法把闭环内部三角化并补回网格，之后重新提取 boundary cycles、重新分类 open/land boundary。
+- 已完成验证：
+  - 脚本新增参数：
+    - `--closed-island-max-nodes`
+    - `--closed-island-max-area-km2`
+    - `--closed-island-max-open-distance-km`
+  - 脚本主流程已改为：
+    - 先从 mesh 提取 boundary cycles
+    - 使用 open boundary 距离 + 节点数 + 面积联合筛选小闭环
+    - 在网格拓扑中补三角形
+    - 重新 `extract_boundary_cycles` / `classify_outer_cycle`
+    - 最后再导出 `fort.14`
+  - `python -m py_compile scripts/generate_westpac_port_mesh.py` 通过。
+  - 在 `port_refine_polygon_matlab_1km_2km_20260418` 上使用以下保守阈值做实验：
+    - `nodes <= 24`
+    - `area <= 250 km^2`
+    - `min distance to open boundary <= 20 km`
+  - 实际填补了 `3` 个闭环，共新增 `38` 个三角形：
+    - `closed_99`: `19` 节点，`125.047 km^2`，距开边界 `13.441 km`
+    - `closed_202`: `24` 节点，`216.122 km^2`，距开边界 `8.987 km`
+    - `closed_247`: `4` 节点，`41.236 km^2`，距开边界 `0 km`
+  - 实验网格结果：
+    - `boundary_cycles`: `252 -> 250`
+    - `land_boundaries`: `255 -> 253`
+    - `num_cells`: `704189 -> 704226`
+  - `fort.14.zero_bathy` QC：
+    - `Exterior edges not covered by any boundary chain: 0`
+    - `Boundary edges not on exterior: 0`
+    - `Repeated boundary nodes: 256`，比原 case 的 `258` 略少
+  - 带水深 `fort.14` QC：
+    - `Exterior edges not covered by any boundary chain: 0`
+    - `Boundary edges not on exterior: 0`
+    - `Extreme depth-jump edges: 1399`，原 case 为 `1391`
+  - 新 `tide2d` 对照目录已创建并启动：
+    - 复用了原 `westpac_v27_port_refine_polygon_matlab_1km_2km_tide2d_20260418_blowupcheck/` 的强迫和运行脚本
+    - 仅替换为 `exp_fill_closed_islands/fort.14`
+    - `adcprep` 已成功完成
+    - `padcirc` 已启动进入时间推进
+    - 目前已观测到与原 case 相同的首次预警：
+      - `TIME STEP = 958`
+      - `TIME = 1916 s`
+      - `ELMAX ~ -29.63 m at node 136742`
+- 当前判断：
+  - 这套“违规小岛屿删除规则”已经从“导出时删 boundary”纠正为“网格级填闭环”，几何拓扑上是成立的。
+  - 至少对这一个 case，它确实删除了 3 个贴近开边界的小闭环，而且没有引入未覆盖外边。
+  - 但从动力学上看，至少到首个 `WarnElev` 为止，它还没有改变最早失稳信号的位置和时刻。
+- 未解决问题 / 风险：
+  - `padcirc` 仍有 `read14FindDims` 类 warning，只是计数从原 case 的 `1211 vs 1209` 变成了新 case 的 `1673 vs 1671`。
+  - 新 `tide2d` 试跑仍在进行，尚未得到最终炸解时间，不能下“稳定性已改善”结论。
+  - `Extreme depth-jump edges` 没有下降，说明真正主控不稳定性的因素很可能仍然在水深跳变或其他局部拓扑/边界细节，而不是这 3 个小闭环本身。
+- 建议下一步：
+  1. 继续盯住 `westpac_v27_port_refine_polygon_matlab_1km_2km_fill_closed_tide2d_20260418_blowupcheck/`，记录最终炸解时间并与原 `67604 s` 做直接对比。
+ 2. 若最终炸解时间几乎不变，则把后续精力从“小伪岛屿”转到 `node 136742`、`node 38532` 周边的局部水深梯度和单元质量。
+ 3. 若要扩大这条规则的适用范围，建议继续保持三重阈值联判，不要只按节点数或面积单独删岛。
+
+## 2026-04-18 v43 / v44 / v45 天文潮并行短测
+
+- 本次目标：
+  - 同时对以下 3 个网格启动 `2 d` 天文潮短测，先看早期稳定性与是否快速炸解：
+    - `data/test_mesh/v43_v27style_min3000`
+    - `data/test_mesh/v44_v27style_min2000`
+    - `data/test_mesh/v45_v27style_min1000`
+- 实际新增运行目录：
+  - [`westpac_v43_v27style_min3000_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/cancelled_or_partial/westpac_v43_v27style_min3000_tide2d_20260418_slurm256)
+  - [`westpac_v44_v27style_min2000_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/cancelled_or_partial/westpac_v44_v27style_min2000_tide2d_20260418_slurm256)
+  - [`westpac_v45_v27style_min1000_tide2d_20260418_slurm256`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v45_v27style_min1000_tide2d_20260418_slurm256)
+- 为什么这样做：
+  - 这 3 个网格是同一套 `v27style` 思路下不同最小尺度的直接对照，适合先做统一参数的快速天文潮筛查。
+  - 先并行跑 `2 d` 短测，可以比串行更快判断“哪一档分辨率一上来就不稳，哪一档至少能正常起步”。
+- 已完成准备与验证：
+  - 为 3 个目录分别生成了：
+    - `hamtide_boundary.csv`
+    - `fort.15`
+    - `extract_hamtide_boundary.log`
+    - `build_tidal_fort15.log`
+  - `bash -n run_adcirc.sh` 与对应 `submit_*.slurm` 均通过。
+  - `sbatch --test-only` 均通过。
+  - 已正式提交：
+    - `421 = adcirc_v43_tide`，`node91`，`256` 核
+    - `422 = adcirc_v44_tide`，`node91`，`256` 核
+    - `423 = adcirc_v45_tide`，`node92`，`256` 核
+  - 三个 case 都已成功通过 `adcprep`，进入 `padcirc`。
+- 当前结果：
+  - `v45`：
+    - `Job 423`
+    - `FAILED`
+    - `Start = 2026-04-18T23:15:16+08:00`
+    - `End = 2026-04-18T23:16:53+08:00`
+    - `Elapsed = 00:01:37`
+    - 首次 `WarnElev`：
+      - `TIME STEP = 73250`
+      - `TIME = 0.14650000E+06 s`，约 `1.696 d`
+      - `ELMAX` 首次超阈值节点为 `100869`
+    - 最终炸解：
+      - `TIME STEP = 75764`
+      - `TIME = 0.15152800E+06 s`，约 `1.754 d`
+      - `** ERROR: Elevation.gt.ErrorElev, ADCIRC stopping. **`
+      - 当时 `ELMAX = 1.0044E+003`，节点 `95432`
+  - `v43`：
+    - `Job 421`
+    - 截至 `2026-04-18T23:20+08:00` 仍在 `RUNNING`
+    - 已推进到：
+      - `TIME STEP = 2400`
+      - `2.78% COMPLETE`
+      - `TIME = 0.48000000E+04 s`
+    - 目前未见 `WarnElev` / `ErrorElev`
+  - `v44`：
+    - `Job 422`
+    - 截至 `2026-04-18T23:20+08:00` 仍在 `RUNNING`
+    - 已推进到：
+      - `TIME STEP = 2400`
+      - `2.78% COMPLETE`
+      - `TIME = 0.48000000E+04 s`
+    - 目前未见 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - `v45` 这一档 `min1000` 在相同参数下仍然会在约 `1.75 d` 左右炸解，说明它已经落入“不适合作为当前天文潮稳定解起点”的一侧。
+  - `v43` 和 `v44` 至少在启动段是正常的，没有出现像 `v45` 那样的早期 `WarnElev -> ErrorElev` 链条。
+  - 但 `v43` / `v44` 目前还只是“早期稳定”，还不能下“2 d 可完整通过”的结论。
+- 未解决问题 / 风险：
+  - `v43` 和 `v44` 是在同一台 `node91` 上双 `256` 核并行，推进速度会慢于单作业独占节点。
+  - `v45` 的炸点节点 `95432`、首次告警节点 `100869` 还没有做地理位置映射，尚未确认是否仍是开边界附近主导。
+- 建议下一步：
+ 1. 继续盯 `421` 和 `422`，至少确认它们是否能无告警推进到更接近 `1 d` 以上。
+ 2. 若 `v43` / `v44` 后续稳定，而 `v45` 持续失败，则当前最合理的方向是把最小尺度保持在 `>= 2 km` 一侧继续修。
+ 3. 若要继续诊断 `v45`，优先把 `node 95432` 与 `node 100869` 映射回经纬度和边界归属，而不是直接再盲目调步长。
+
+## 2026-04-18 v43 / v44 提级到 30 天天文潮长测
+
+- 本次目标：
+  - 在 `v43` 与 `v44` 的 2 天短测已证明“启动段无告警”的前提下，直接提级为 `30 d` 天文潮长测，快速看它们能坚持到哪一段。
+- 实际操作：
+  - 先核验短测状态：
+    - `421 = adcirc_v43_tide` 在取消前已推进到 `TIME STEP = 4800`、`TIME = 9600 s`，未见 `WarnElev/ErrorElev`
+    - `422 = adcirc_v44_tide` 在取消前已推进到 `TIME STEP = 4500`、`TIME = 9000 s`，未见 `WarnElev/ErrorElev`
+  - 为释放资源，已取消：
+    - `421`
+    - `422`
+  - 新建长测目录：
+    - [`westpac_v43_v27style_min3000_tide30d_256c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v43_v27style_min3000_tide30d_256c_20260418)
+    - [`westpac_v44_v27style_min2000_tide30d_256c_20260418`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/failed/unstable/westpac_v44_v27style_min2000_tide30d_256c_20260418)
+  - 从 `v27` 长测模板复制运行脚本与输入框架，替换为各自网格的：
+    - `fort.13`
+    - `fort.14`
+    - `hamtide_boundary.csv`
+  - 用 `build_tidal_fort15.py` 生成 `RNDY = 30.0 d` 的 `fort.15`
+  - 提交作业：
+    - `427 = adcirc_v43_30d`，`node91`，`256` 核
+    - `426 = adcirc_v44_30d`，`node92`，`256` 核
+  - 运行后又补改了 `submit` 脚本：
+    - 将 `#SBATCH -o/-e` 从相对路径改成绝对路径，避免日志落到仓库根目录
+- 已完成验证：
+  - `bash -n` 与 `sbatch --test-only` 均通过
+  - 两个长测都成功完成 `adcprep` 并进入 `padcirc`
+- 当前结果：
+  - `v43`：
+    - `Job 427`
+    - `FAILED`
+    - `Start = 2026-04-18T23:24:01+08:00`
+    - `End = 2026-04-18T23:25:19+08:00`
+    - `Elapsed = 00:01:18`
+    - 首次 `WarnElev`：
+      - `TIME STEP = 44765`
+      - `TIME = 0.89530000E+05 s`，约 `1.036 d`
+      - 节点 `260`
+    - `ErrorElev`：
+      - `TIME STEP = 87373`
+      - `TIME = 0.17474600E+06 s`，约 `2.023 d`
+      - `ELMAX = 1.0024E+003` at node `25517`
+  - `v44`：
+    - `Job 426`
+    - `FAILED`
+    - `Start = 2026-04-18T23:24:00+08:00`
+    - `End = 2026-04-18T23:25:14+08:00`
+    - `Elapsed = 00:01:14`
+    - 首次 `WarnElev`：
+      - `TIME STEP = 63088`
+      - `TIME = 0.12617600E+06 s`，约 `1.460 d`
+      - 节点 `46149`
+    - `ErrorElev`：
+      - 一处出现在 `TIME STEP = 66324`、`TIME = 0.13264800E+06 s`，约 `1.535 d`
+      - 另一处出现在 `TIME STEP = 66615`、`TIME = 0.13323000E+06 s`，约 `1.542 d`
+      - 对应 `ELMAX ≈ 1.0021E+003`，节点为 `±43239`
+- 当前判断：
+  - `v43` 虽然比 `v44` 更早出现首次告警，但它能撑到约 `2.02 d` 才触发 `ErrorElev`，长测表现反而更好。
+  - `v44` 的首次告警更晚，但从首次 `WarnElev` 到 `ErrorElev` 的窗口更短，最终在约 `1.54 d` 就退出。
+  - 这说明“首次告警晚”并不等于“总体更稳”；当前在这两者里，`v43` 比 `v44` 更值得继续追。
+- 未解决问题 / 风险：
+  - `v43` 的首次告警节点 `260` 非常靠前，需确认它是不是边界链或极端局部几何节点。
+  - `v44` 出现 `±43239` 这类正负节点号，说明需要进一步核对是局部编号还是边界/进程映射造成的显示差异，不能直接拿来当地理节点解释。
+  - 本轮仍未做炸点经纬度映射，暂时只能按节点号和时间段比较。
+- 建议下一步：
+ 1. 优先继续围绕 `v43` 调，因为它目前是 `v43/v44/v45` 中长测坚持时间最长的。
+ 2. 先把 `v43` 的 `node 260` 与 `node 25517` 映射回经纬度和边界归属，判断是不是开边界或局部浅水陡坡主控。
+ 3. `v44` 若还要继续试，不建议先加长时序；更合理的是先诊断 `node 46149 / 43239` 一带局部网格与水深，再决定是否重跑。
+
+## 2026-04-19 v43 迁移 external_dontaipinyang 参数对照
+
+- 本次目标：
+  - 按用户要求，把 `external_dontaipinyang_tide30d_256c_20260417` 的天文潮控制参数迁移到 `v43` 上，做一版硬对照，检验“约 2 天退出到底更像参数问题还是网格问题”。
+- 实际新增运行目录：
+  - [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams)
+- 迁移策略：
+  - 迁移了 external case 的主要控制参数：
+    - `IM=0`
+    - `NOLIBF=2`
+    - `NTIP=1`
+    - `NRAMP=1`
+    - `TAU0=-3`
+    - `DTDP=1`
+    - `DRAMP=3`
+    - `A00/B00/C00=0.35/0.30/0.35`
+    - `CF=0.0015`
+    - `ESLM=3.0`
+    - 以及 external 的后段输出/热启动控制
+  - 同步把 `fort.13` 从 `quadratic_friction_coefficient_at_sea_floor` 改成了 external 风格可兼容的 `primitive_weighting_in_continuity_equation`
+  - 但保留了 `v43` 自己必须专属的部分：
+    - `fort.14`
+    - `hamtide_boundary.csv`
+    - `SLAM0/SFEA0 = 122.873824 / 22.356190`
+  - 说明：
+    - external 原始 `fort.13` 中大量局部节点覆盖值无法直接映射到 `v43` 节点编号，所以本次先用全局 `primitive_weighting = 0.03` 做兼容版迁移
+- 实际修改 / 新增文件：
+  - 新增 [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.13`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.13)
+  - 修改 [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.15.template`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.15.template)
+  - 生成 [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.15`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/fort.15)
+  - 修改 [`westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/submit_node91_256.slurm`](/beegfs/home/zhangxianghao/work/adcirc_runs/archive/runs/westpac_mesh_iteration_20260418_20260419/success/validated/westpac_v43_v27style_min3000_tide30d_256c_20260419_extparams/submit_node91_256.slurm)
+- 已完成验证：
+  - `build_tidal_fort15.py` 成功生成 `fort.15`
+  - `bash -n run_adcirc.sh`
+  - `bash -n submit_node91_256.slurm`
+  - `sbatch --test-only`
+  - 正式提交：
+    - `429 = adcirc_v43_extp`
+    - `Start = 2026-04-19T11:15:23+08:00`
+    - `node91`
+    - `256` 核
+  - 当前运行状态：
+    - `adcprep` 已成功完成
+    - `padcirc` 已正常进入时间推进
+    - 截至 `2026-04-19 11:18 +08:00`，已推进到：
+      - `TIME STEP = 389800`
+      - `TIME = 0.38980000E+06 s`，约 `4.51 d`
+      - `15.04% COMPLETE`
+    - 目前未见 `WarnElev` / `ErrorElev`
+- 当前判断：
+  - 这版 external 参数迁移对 `v43` 的影响非常显著。
+  - 相比此前 `v43` 原参数长测在约 `2.023 d` 触发 `ErrorElev`，这版已经稳定越过 `4.5 d`，而且尚未出现首次告警。
+  - 这说明“参数”至少是当前 `v43` 早期失稳的重要因素之一，不能再简单说成纯网格问题。
+- 未解决问题 / 风险：
+  - 当前只是运行中间态，还没有最终完成 `30 d`，因此还不能宣布“彻底修好”。
+  - 这次 `fort.13` 只迁移了全局 `primitive_weighting=0.03`，并没有把 external 中那些局部 `0.005/0.020` 的复杂空间分布映射过来。
+- 建议下一步：
+  1. 继续盯 `429`，至少确认它能否稳定越过 `v43` 原版的最终炸点窗口 `~2.02 d` 之后更长时间段。
+  2. 若 `429` 能明显长时间稳定，则应把“external 风格参数集”作为后续 `v43/v44/v45` 的新基线继续推广。
+  3. 若后面仍会炸，再细分到底是 `DTDP=1`、`IM=0`、`primitive weighting`，还是 `DRAMP/A00B00C00` 这几组里哪一项贡献最大。
